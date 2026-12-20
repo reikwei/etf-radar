@@ -4,7 +4,7 @@
 
 > 复刻自参考视频中的「国家队 ETF 动向监控面板」6 大模块：动向雷达 0–100 分、9 大宽基资金分布双环形图、盘中爆量 vs 20 日均线、25 只核心宽基 ETF 实时排行（含内联 Sparkline 与三级爆量徽章）、分组速览卡片。支持 PC 与移动端响应式。
 >
-> 另含独立页面 **`https://etf.lq.hk/longhu/` — 龙虎榜机构与游资观察**（全部榜 / 机构榜 / 游资榜双向资金条、活跃游资席位与代表记录；交易日盘后 16:00 / 17:30 / 19:00 三轮抓取）。
+> 另含独立页面 **`https://etf.lq.hk/longhu/` — 龙虎榜机构与游资观察**（全部榜 / 机构榜 / 游资榜双向资金条、封板质量与情绪条、机构游资博弈标签、活跃席位概念聚集、近 10 日净额走势与历史交易日切换、一句话复盘、排除可转债开关；交易日盘后 16:00 / 17:30 / 19:00 三轮抓取）。
 
 ---
 
@@ -146,11 +146,11 @@ python -m unittest discover -s scripts/tests -v
 │  ├─ fetch_etf.py              # 抓取编排：缓存 → 快照 → 计算 → 写 latest.json / intraday
 │  ├─ probe_api.py              # 阶段 0 探测：Key、25 只代码/名称、各接口
 │  ├─ gen_mock.py               # 生成演示 Mock 数据（复用 calc_indicators）
-│  ├─ calc_longhu.py            # 龙虎榜去重/汇总纯函数（全部榜/机构榜/游资榜）
-│  ├─ fetch_longhu.py           # 龙虎榜盘后三轮抓取 → longhu.json / longhu_status.json
-│  ├─ gen_longhu_mock.py        # 生成龙虎榜 Mock（public/longhu/mock.json）
-│  └─ tests/                    # unittest：test_calc.py + test_fetch_etf.py + test_longhu.py
-├─ public/longhu/index.html     # 龙虎榜机构与游资观察页（/longhu/，自包含静态页）+ mock.json
+│  ├─ calc_longhu.py            # 龙虎榜纯函数（去重/汇总/封板质量/博弈标签/情绪/历史）
+│  ├─ fetch_longhu.py           # 龙虎榜盘后三轮抓取 + 涨跌停池 → longhu.json / longhu_history.json / longhu/<date>.json
+│  ├─ gen_longhu_mock.py        # 生成龙虎榜 Mock（mock.json + mock-history.json）
+│  └─ tests/                    # unittest：test_calc.py + test_fetch_etf.py + test_longhu.py（62 用例）
+├─ public/longhu/index.html     # 龙虎榜机构与游资观察页（/longhu/，自包含静态页）+ mock.json + mock-history.json
 ├─ AGENTS.md                    # 项目宪法：技术栈 / 常用命令 / 目录职责 / 编码规范 / 安全红线
 ├─ doc/memory.md                # 项目记忆文档：踩坑记录 / 可复用方案 / 架构决策（doc/隐私/ 等已忽略，不上传）
 ├─ package.json / vite.config.ts / tailwind.config.js / postcss.config.js / tsconfig.json
@@ -163,11 +163,13 @@ python -m unittest discover -s scripts/tests -v
 ## 六、龙虎榜机构与游资观察（`/longhu/`）
 
 - **地址**：`https://etf.lq.hk/longhu/`（独立静态页 `public/longhu/index.html`，自包含、不依赖主站打包；主站页脚有入口链接，子页可返回 `../`）。
-- **数据源**：`GET /api/a-share/special-data/dragon-tiger-list?board_type={all|org|hot_money}&date=YYYY-MM-DD`（每次抓取 3 个请求；盘后抓当日必须显式传 `date`，接口省略 date 会取上一交易日）。
-- **抓取节奏**：交易日盘后 **16:00 / 17:30 / 19:00**（北京时间）三轮 —— `.github/workflows/update-longhu.yml`（UTC `0 8`、`30 9`、`0 11`，周一至周五；与 `update-data` 共用 `concurrency: group: update-data`）。输出 `data` 分支：`longhu.json`（最新快照）、`longhu_status.json`（最近一次抓取状态）。
-- **指标口径**：上榜股票 = 全部榜去重标的数（含可转债）；全榜净额 = 买入额 − 卖出额；机构净额 = 全部榜 `org_net_value` 汇总；活跃游资 = `hot_money` 席位中 `buying` 最大者。同一标的当日/3 日/10 日榜并存时保留最小 `range_days`；金额保留原始元、比例/涨跌幅保留小数；净额与上榜只描述公开榜单结构，不构成投资建议。
-- **未就绪保护**：16:00/17:30 早轮全部榜去重标的数 `< 20`（`scripts/etf_universe.py` 的 `LONGHU_EARLY_MIN_STOCK_COUNT`）视为未发布完整，不覆盖旧快照；19:00 最终轮不设门槛写入。
-- **本地调试**：`python scripts/gen_longhu_mock.py` 生成 `public/longhu/mock.json`（或 `npm run mock` 一并生成）→ `npm run dev` 打开 `http://127.0.0.1:5173/longhu/`；真实回补 `python scripts/fetch_longhu.py --data-dir .local-data --date 2026-12-18`（`--force` / `--dry-run` 同 ETF 脚本）。
+- **数据源**：`GET /api/a-share/special-data/dragon-tiger-list?board_type={all|org|hot_money}&date=YYYY-MM-DD`（3 个请求）+ 涨跌停/炸板/跌停池 `limit-up-pool` / `limit-break-pool` / `limit-down-pool`（`date_ms` 为上海零点毫秒、`size=200` 自动翻页）+ `limit-up-statistics`（每轮共约 7 个请求；盘后抓当日必须显式传 `date`，接口省略 date 会取上一交易日）。
+- **抓取节奏**：交易日盘后 **16:00 / 17:30 / 19:00**（北京时间）三轮 —— `.github/workflows/update-longhu.yml`（UTC `0 8`、`30 9`、`0 11`，周一至周五；与 `update-data` 共用 `concurrency: group: update-data`）。输出 `data` 分支：`longhu.json`（最新快照，含 `sentiment` / `summaryExBond` / 每股 `limitBoard`、`gameTag`、`isBond`）、`longhu_history.json`（近 10 日净额 summary + `detailDates`）、`longhu/<date>.json`（完整明细，保留最近 5 个交易日）、`longhu_status.json`（最近一次抓取状态）。
+- **指标口径**：上榜股票 = 全部榜去重标的数（含可转债；`summaryExBond` 与「排除可转债」开关使用剔除后的口径）；全榜净额 = 买入额 − 卖出额；机构净额 = 全部榜 `org_net_value` 汇总；活跃游资 = `hot_money` 席位中 `buying` 最大者（剔除可转债时用 `buyingExBond`）。同一标的当日/3 日/10 日榜并存时保留最小 `range_days`；金额保留原始元、比例/涨跌幅保留小数；净额与上榜只描述公开榜单结构，不构成投资建议。
+- **封板质量 / 情绪 / 博弈标签**：`limitBoard`（涨停：首次封板时间、开板次数、封单额、峰值封单额、连板、涨停原因；炸板：开板次数、首/末封板时间、换手率、成交额；跌停：首/末跌停时间、换手率）；情绪条优先用 `limit-up-statistics`（封板率、涨停家数、开板家数、连板分布）并以三池数量兜底；`gameTag` 由机构净额与游资净额符号生成（机构游资共振 / 机构买·游资砸 / 游资接·机构砸 / 机构游资共振卖出）。**开放 API 不提供**「交易所上榜类型（偏离值/换手率/连续三日）」「流通市值」「全量换手率」，页面只展示可验证字段（题材/涨停原因、净额占比、炸板/跌停池换手率），不伪造。
+- **未就绪保护**：16:00/17:30 早轮全部榜去重标的数 `< 20`（`scripts/etf_universe.py` 的 `LONGHU_EARLY_MIN_STOCK_COUNT`）视为未发布完整，不覆盖旧快照；19:00 最终轮不设门槛写入。涨跌停池/统计获取失败时只降级情绪条，不阻塞龙虎榜主体。
+- **本地调试**：`python scripts/gen_longhu_mock.py` 生成 `public/longhu/mock.json` + `mock-history.json`（或 `npm run mock` 一并生成）→ `npm run dev` 打开 `http://127.0.0.1:5173/longhu/`；真实回补 `python scripts/fetch_longhu.py --data-dir .local-data --date 2026-12-18`（`--force` / `--dry-run` 同 ETF 脚本）；补历史走势/明细用 `--backfill-history 10 --backfill-detail 1`（只对缺失日期发请求，正常 cron 不带该参数）。
+- **与主站联动**：龙虎榜页额外读取 `data/latest.json`（ETF），用确定性模板生成顶部「一句话复盘」（ETF 成交/预估净申购 + 龙虎榜净额/机构/游资 + 情绪，含同向/背离判断），不调用 AI、不编造。
 
 ---
 
@@ -208,6 +210,9 @@ python -m unittest discover -s scripts/tests -v
 | 想改页脚计数器的起始数字 | 修改 `src/hooks/useVisitCounter.ts` 中的 `VISIT_COUNTER_BASE`（展示值 = 基数 + 不蒜子真实值；全设为 0 即显示真实访问量），改完重新部署 |
 | 龙虎榜页一直显示「演示数据（Mock）」 | `data` 分支还没有 `longhu.json`；到 Actions 手动触发一次 `update-longhu`（可填 `date=2026-12-18` 回补某个交易日，或 `force=true` 调试） |
 | 龙虎榜 16:00 / 17:30 没有更新 | 早轮全部榜标的数 `< 20` 时判定“数据未发布完整”并保留旧快照，等 19:00 最终轮写入；可看 `data` 分支 `longhu_status.json` 的 `message` 与 `lastAttemptAt`，或到 Actions 查看 `update-longhu` 运行日志 |
+| 龙虎榜页没有情绪条 / 封板质量徽章 | 旧版 `longhu.json` 或当轮涨跌停池/统计接口失败（脚本会降级、不阻塞主体）；重新触发 `update-longhu`，确认 `longhu.json` 含 `sentiment` 与 `limitBoard`；池接口需 `date_ms`（上海零点毫秒） |
+| 龙虎榜页没有近 10 日走势 / 交易日切换 | `data` 分支还没有 `longhu_history.json` 或 `longhu/<date>.json`；本地执行 `python scripts/fetch_longhu.py --data-dir data-branch --date <交易日> --backfill-history 10 --backfill-detail 1` 后推送 `data` 分支（日常 cron 会逐日自动追加走势与明细，明细保留 5 日） |
+| 龙虎榜页看不到「排除可转债」效果 | 可转债按 `ticker` 11/12 开头判定（如 113712 圣晖转债）；开启后指标卡用 `summaryExBond`、席位用 `buyingExBond/stockCountExBond`，仅含转债的席位会隐藏 |
 
 **数据说明**：`latest.json` 中带 `isMock: true` 表示随站点打包的演示数据；真实数据 `isMock: false`，`source: "ths-fuyao"`。`预估净申购` 为估算模型结果，**不是**官方申赎数据；官方净流入/分时接口目前仅同花顺 AI 客户端提供。
 

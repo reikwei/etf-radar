@@ -53,6 +53,12 @@ def stock_key(item: Dict[str, Any]) -> str:
     return str(item.get("thscode") or "").strip()
 
 
+def is_convertible_bond(ticker: Any) -> bool:
+    """可转债代码规则：沪市 11xxxx / 深市 12xxxx（如 113712 圣晖转债）；正股为 00/30/60/68 等。"""
+    code = str(ticker or "").strip()
+    return len(code) == 6 and code[:2] in ("11", "12")
+
+
 def _range_days(item: Dict[str, Any]) -> int:
     value = _int_or_none(item.get("range_days"))
     return value if value is not None else 0
@@ -96,6 +102,7 @@ def normalize_stock(item: Dict[str, Any]) -> Dict[str, Any]:
         "thscode": item.get("thscode"),
         "ticker": item.get("ticker"),
         "name": item.get("name") or item.get("ticker") or "—",
+        "isBond": is_convertible_bond(item.get("ticker")),
         "change": _round(_to_float(item.get("change")), 6),
         "netValue": _round(_to_float(item.get("net_value")), 4),
         "netRate": _round(_to_float(item.get("net_rate")), 8),
@@ -209,16 +216,24 @@ def build_boards(
     }
 
 
-def build_summary(boards: Dict[str, Any]) -> Dict[str, Any]:
+def build_summary(boards: Dict[str, Any], exclude_bond: bool = False) -> Dict[str, Any]:
     """4 个指标卡口径（示例页同款）：
 
-    - 上榜股票：全部榜去重标的数（含可转债，与接口 stock_count 一致）
+    - 上榜股票：全部榜去重标的数（默认含可转债，与接口 stock_count 一致；exclude_bond=True 时剔除）
     - 全榜净额：全部榜去重标的 net_value 之和（= 买入额 − 卖出额）
     - 机构净额：全部榜去重标的 org_net_value 之和（缺失按 0）
     - 活跃游资买入：hot_money 席位中 buying 最大者；席位标签数 = 席位数
+    exclude_bond=True 时使用 enrich_boards 预计算的 buyingExBond / stockCountExBond。
     """
     all_stocks = boards.get("all", {}).get("stocks") or []
+    org_stocks = boards.get("org", {}).get("stocks") or []
+    hot_stocks = boards.get("hotMoney", {}).get("stocks") or []
     all_seats = boards.get("hotMoney", {}).get("seats") or []
+    if exclude_bond:
+        all_stocks = [s for s in all_stocks if not s.get("isBond")]
+        org_stocks = [s for s in org_stocks if not s.get("isBond")]
+        hot_stocks = [s for s in hot_stocks if not s.get("isBond")]
+        all_seats = [s for s in all_seats if (s.get("stockCountExBond") or 0) > 0]
 
     total_net = sum(s.get("netValue") or 0.0 for s in all_stocks)
     total_buy = sum(s.get("buyValue") or 0.0 for s in all_stocks)
@@ -232,6 +247,15 @@ def build_summary(boards: Dict[str, Any]) -> Dict[str, Any]:
         if s.get("hotMoneyNetValue") is not None
     )
     active = all_seats[0] if all_seats else None
+    active_buying = None
+    active_stock_count = None
+    if active:
+        if exclude_bond:
+            active_buying = active.get("buyingExBond", active.get("buying"))
+            active_stock_count = active.get("stockCountExBond", active.get("stockCount"))
+        else:
+            active_buying = active.get("buying")
+            active_stock_count = active.get("stockCount")
     return {
         "stockCount": len(all_stocks),
         "totalNet": _round(total_net, 2),
@@ -240,13 +264,13 @@ def build_summary(boards: Dict[str, Any]) -> Dict[str, Any]:
         "orgNet": _round(org_net, 2),
         "hotMoneyNet": _round(hot_net, 2),
         "seatCount": len(all_seats),
-        "orgStockCount": boards.get("org", {}).get("stockCount", 0),
-        "hotStockCount": boards.get("hotMoney", {}).get("stockCount", 0),
+        "orgStockCount": len(org_stocks),
+        "hotStockCount": len(hot_stocks),
         "activeSeat": (
             {
                 "name": active.get("name"),
-                "buying": active.get("buying"),
-                "stockCount": active.get("stockCount"),
+                "buying": active_buying,
+                "stockCount": active_stock_count,
             }
             if active
             else None
@@ -279,3 +303,259 @@ def evaluate_readiness(
             f"数据可能尚未发布完整（全部榜 {all_stock_count} 只 < {U.LONGHU_EARLY_MIN_STOCK_COUNT}），保留旧快照等待后续轮次",
         )
     return True, "ok"
+
+
+# ---------------------------------------------------------------------------
+# 机构 vs 游资「同台博弈」标签
+# ---------------------------------------------------------------------------
+GAME_TAG_LABELS = {
+    "resonance_buy": "机构游资共振",
+    "org_buy_hot_sell": "机构买·游资砸",
+    "hot_buy_org_sell": "游资接·机构砸",
+    "resonance_sell": "机构游资共振卖出",
+}
+
+
+def game_tag(org_value: Optional[float], hot_value: Optional[float]) -> Optional[Dict[str, str]]:
+    """机构净额与游资净额符号组合；任一缺失或为 0 时不打标签。"""
+    if org_value is None or hot_value is None:
+        return None
+    if org_value == 0 or hot_value == 0:
+        return None
+    if org_value > 0 and hot_value > 0:
+        key = "resonance_buy"
+    elif org_value > 0 and hot_value < 0:
+        key = "org_buy_hot_sell"
+    elif org_value < 0 and hot_value > 0:
+        key = "hot_buy_org_sell"
+    else:
+        key = "resonance_sell"
+    return {"key": key, "label": GAME_TAG_LABELS[key]}
+
+
+# ---------------------------------------------------------------------------
+# 涨跌停 / 炸板池 → 每股封板质量
+# ---------------------------------------------------------------------------
+def _empty_limit(status: str) -> Dict[str, Any]:
+    return {
+        "status": status,
+        "limitUpTime": None,
+        "openTimes": None,
+        "sealMoney": None,
+        "maxSealMoney": None,
+        "continueDayText": None,
+        "continueDayCnt": None,
+        "limitUpReason": None,
+        "isSt": None,
+        "isNew": None,
+        "turnoverRatioPct": None,
+        "turnover": None,
+        "firstSealTime": None,
+        "lastSealTime": None,
+    }
+
+
+def _bool_or_none(value: Any) -> Optional[bool]:
+    return value if isinstance(value, bool) else None
+
+
+def build_limit_board(
+    up_items: Sequence[Dict[str, Any]],
+    break_items: Sequence[Dict[str, Any]],
+    down_items: Sequence[Dict[str, Any]],
+) -> Dict[str, Dict[str, Any]]:
+    """把涨停池 / 炸板池 / 跌停池按 ticker 合并为每股封板质量（优先级：涨停 > 炸板 > 跌停）。"""
+    board: Dict[str, Dict[str, Any]] = {}
+
+    for item in down_items or []:
+        key = stock_key(item)
+        if not key:
+            continue
+        rec = _empty_limit("limitDown")
+        rec["turnoverRatioPct"] = _round(_to_float(item.get("turnover_ratio_pct")), 4)
+        rec["firstSealTime"] = item.get("first_limit_time") or None
+        rec["lastSealTime"] = item.get("last_limit_time") or None
+        board[key] = rec
+
+    for item in break_items or []:
+        key = stock_key(item)
+        if not key:
+            continue
+        rec = _empty_limit("limitBreak")
+        rec["openTimes"] = _int_or_none(item.get("open_times"))
+        rec["turnoverRatioPct"] = _round(_to_float(item.get("turnover_ratio_pct")), 4)
+        rec["turnover"] = _round(_to_float(item.get("turnover")), 2)
+        rec["firstSealTime"] = item.get("first_seal_time") or None
+        rec["lastSealTime"] = item.get("last_seal_time") or None
+        board[key] = rec
+
+    for item in up_items or []:
+        key = stock_key(item)
+        if not key:
+            continue
+        rec = _empty_limit("limitUp")
+        rec["limitUpTime"] = item.get("limit_up_time") or None
+        rec["firstSealTime"] = item.get("limit_up_time") or None
+        rec["openTimes"] = _int_or_none(item.get("open_times"))
+        rec["sealMoney"] = _round(_to_float(item.get("seal_money")), 2)
+        rec["maxSealMoney"] = _round(_to_float(item.get("max_seal_money")), 2)
+        rec["continueDayText"] = item.get("continue_day_text") or None
+        rec["continueDayCnt"] = _int_or_none(item.get("continue_day_cnt"))
+        rec["limitUpReason"] = item.get("limit_up_reason") or None
+        rec["isSt"] = _bool_or_none(item.get("is_st"))
+        rec["isNew"] = _bool_or_none(item.get("is_new"))
+        board[key] = rec
+    return board
+
+
+def _attach_enrich(stock: Dict[str, Any], limit_board: Dict[str, Dict[str, Any]]) -> None:
+    stock["gameTag"] = game_tag(stock.get("orgNetValue"), stock.get("hotMoneyNetValue"))
+    stock["limitBoard"] = limit_board.get(str(stock.get("ticker") or "")) or None
+
+
+def enrich_boards(boards: Dict[str, Any], limit_board: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    """给三榜股票与席位 rows 挂 gameTag / limitBoard，并预计算席位剔除可转债口径。
+
+    席位 buying 实测等于其 rows 的 hot_money_item_net_value 之和，因此剔除可转债后的
+    buyingExBond / stockCountExBond 可直接由 rows 精确计算。
+    """
+    for key in ("all", "org", "hotMoney"):
+        board = boards.get(key)
+        if not isinstance(board, dict):
+            continue
+        for stock in board.get("stocks") or []:
+            _attach_enrich(stock, limit_board)
+
+    for seat in (boards.get("hotMoney") or {}).get("seats") or []:
+        rows = seat.get("rows") or []
+        ex_bond_buying = 0.0
+        ex_bond_count = 0
+        for row in rows:
+            _attach_enrich(row, limit_board)
+            if not row.get("isBond"):
+                ex_bond_count += 1
+                ex_bond_buying += _to_float(row.get("hotMoneyItemNetValue")) or 0.0
+        seat["buyingExBond"] = round(ex_bond_buying, 4) if rows else seat.get("buying")
+        seat["stockCountExBond"] = ex_bond_count
+    return boards
+
+
+# ---------------------------------------------------------------------------
+# 市场情绪（涨停强度 / 封板率 / 连板分布）
+# ---------------------------------------------------------------------------
+def build_sentiment(
+    statistics: Optional[Dict[str, Any]],
+    up_items: Sequence[Dict[str, Any]],
+    break_items: Sequence[Dict[str, Any]],
+    down_items: Sequence[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """市场情绪条：优先用 limit-up-statistics 官方口径，缺失时由三池数量兜底。"""
+    stats = statistics or {}
+    up_count = len(up_items or [])
+    break_count = len(break_items or [])
+    down_count = len(down_items or [])
+
+    seal_rate = _to_float(stats.get("seal_rate"))
+    limit_up_count = _int_or_none(stats.get("limit_up_stock_count"))
+    open_count = _int_or_none(stats.get("open_stock_count"))
+    touched = _int_or_none(stats.get("touched_limit_up_stock_count"))
+    if limit_up_count is None:
+        limit_up_count = up_count
+    if open_count is None:
+        open_count = break_count
+    if touched is None:
+        touched = up_count + break_count
+    if seal_rate is None and (up_count + break_count) > 0:
+        seal_rate = up_count / (up_count + break_count)
+
+    page_boards = []
+    for item in stats.get("page_boards") or []:
+        page_boards.append({
+            "boardLevel": item.get("board_level"),
+            "stockCount": _int_or_none(item.get("stock_count")),
+            "promotionRate": _round(_to_float(item.get("promotion_rate")), 4),
+        })
+    exact_boards = []
+    for item in stats.get("exact_boards") or []:
+        exact_boards.append({
+            "boardNum": _int_or_none(item.get("board_num")),
+            "stockCount": _int_or_none(item.get("stock_count")),
+        })
+    if not exact_boards:
+        counts: Dict[int, int] = {}
+        for item in up_items or []:
+            cnt = _int_or_none(item.get("continue_day_cnt")) or 1
+            if cnt >= 2:
+                counts[cnt] = counts.get(cnt, 0) + 1
+        exact_boards = [{"boardNum": k, "stockCount": v} for k, v in sorted(counts.items(), reverse=True)]
+
+    return {
+        "sealRate": _round(seal_rate, 4),
+        "limitUpCount": limit_up_count,
+        "touchedCount": touched,
+        "openCount": open_count,
+        "limitUpPoolCount": up_count,
+        "breakCount": break_count,
+        "downCount": down_count,
+        "pageBoards": page_boards,
+        "exactBoards": exact_boards,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 历史走势（longhu_history.json）
+# ---------------------------------------------------------------------------
+def pick_recent_trading_days(calendar_days: Sequence[str], end_compact: str, count: int) -> List[str]:
+    """从交易日历（yyyyMMdd 升序）取 <= end_compact 的最近 count 个交易日（升序返回）。"""
+    if not calendar_days or count <= 0:
+        return []
+    days = [d for d in calendar_days if d and d <= end_compact]
+    return list(days[-count:])
+
+
+def history_entry_from_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """由完整 payload 生成 history 条目（用于当前交易日与明细回补）。"""
+    summary = payload.get("summary") or {}
+    sentiment = payload.get("sentiment") or {}
+    return {
+        "tradeDate": payload.get("tradeDate"),
+        "stockCount": summary.get("stockCount"),
+        "totalNet": summary.get("totalNet"),
+        "orgNet": summary.get("orgNet"),
+        "hotMoneyNet": summary.get("hotMoneyNet"),
+        "seatCount": summary.get("seatCount"),
+        "limitUpCount": sentiment.get("limitUpCount"),
+        "breakCount": sentiment.get("breakCount"),
+        "downCount": sentiment.get("downCount"),
+        "sealRate": sentiment.get("sealRate"),
+    }
+
+
+def history_entry_from_boards(trade_date: str, boards: Dict[str, Any]) -> Dict[str, Any]:
+    """由三榜数据生成 history 条目（历史回补只抓龙虎榜，不含涨跌停池）。"""
+    summary = build_summary(boards)
+    return {
+        "tradeDate": trade_date,
+        "stockCount": summary.get("stockCount"),
+        "totalNet": summary.get("totalNet"),
+        "orgNet": summary.get("orgNet"),
+        "hotMoneyNet": summary.get("hotMoneyNet"),
+        "seatCount": summary.get("seatCount"),
+        "limitUpCount": None,
+        "breakCount": None,
+        "downCount": None,
+        "sealRate": None,
+    }
+
+
+def upsert_history_day(days: Sequence[Dict[str, Any]], entry: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """按 tradeDate upsert（新覆盖旧），结果按 tradeDate 升序。"""
+    by_date: Dict[str, Dict[str, Any]] = {}
+    for item in days or []:
+        key = str(item.get("tradeDate") or "")
+        if key:
+            by_date[key] = dict(item)
+    key = str(entry.get("tradeDate") or "")
+    if key:
+        by_date[key] = dict(entry)
+    return [by_date[k] for k in sorted(by_date.keys())]

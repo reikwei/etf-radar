@@ -76,6 +76,11 @@ def build_raw(rng: random.Random):
     """构造原始 snake_case 数据（全部榜含重复区间 + 1 只可转债；机构榜为子集；15 个游资席位）。"""
     stocks = [_make_stock(rng, i) for i in range(1, STOCK_COUNT + 1)]
 
+    # 预留 2 只跌停股（给跌停池 / 封板质量演示）
+    down_candidates = stocks[-2:]
+    down_candidates[0]["change"] = -0.0998
+    down_candidates[1]["change"] = -0.0504
+
     # 同一标的的 3 日榜 / 10 日榜重复记录（去重时应保留 range_days 最小的一条）
     duplicates: List[Dict[str, Any]] = []
     for idx in (2, 5, 9):
@@ -130,14 +135,70 @@ def build_raw(rng: random.Random):
             row["hot_money_item_net_rate"] = round(item_net / max(row["amount"], 1.0), 8)
             rows.append(row)
         seats.append({"name": seat_name, "buying": round(total, 2), "rows": rows})
-    return all_items, org_items, seats
+
+    # 可转债混入一个席位（演示“排除可转债”开关）
+    bond_row = dict(bond)
+    bond_row["amount"] = round(bond["buy_value"] + bond["sell_value"], 2)
+    bond_row["hot_money_item_net_value"] = -353610.0
+    bond_row["hot_money_item_net_rate"] = round(-353610.0 / max(bond_row["amount"], 1.0), 8)
+    seats[-1]["rows"].append(bond_row)
+    seats[-1]["buying"] = round(seats[-1]["buying"] + bond_row["hot_money_item_net_value"], 2)
+
+    # 涨停 / 炸板 / 跌停池（供封板质量与情绪条使用）
+    up_candidates = [s for s in stocks if s["change"] >= 0.0998]
+    up_items: List[Dict[str, Any]] = []
+    for i, st in enumerate(up_candidates[:18]):
+        cnt = rng.choice([1, 1, 1, 2, 3])
+        seal = round(rng.uniform(0.2, 5.0) * 1e8, 2)
+        up_items.append({
+            "thscode": st["thscode"], "ticker": st["ticker"], "name": st["name"],
+            "is_st": False, "is_new": False,
+            "last_price": round(abs(st["net_value"]) % 40 + 5, 2),
+            "price_change_ratio_pct": round(st["change"] * 100, 4),
+            "limit_up_time": f"09:{10 + i % 45:02d}" if i % 3 else f"10:{10 + i % 40:02d}",
+            "limit_up_reason": rng.choice(REASONS),
+            "continue_day_text": "首板" if cnt == 1 else f"{cnt}连板",
+            "continue_day_cnt": cnt,
+            "seal_money": seal,
+            "max_seal_money": round(seal * rng.uniform(1.0, 2.5), 2),
+            "open_times": rng.choice([0, 0, 1, None]),
+        })
+    up_tickers = {it["ticker"] for it in up_items}
+    break_candidates = [s for s in stocks if s["ticker"] not in up_tickers and 0.02 <= s["change"] < 0.0998][:2]
+    break_items: List[Dict[str, Any]] = []
+    for st in break_candidates:
+        break_items.append({
+            "thscode": st["thscode"], "ticker": st["ticker"], "name": st["name"],
+            "last_price": round(abs(st["net_value"]) % 30 + 4, 2),
+            "price_change_ratio_pct": round(st["change"] * 100, 4),
+            "open_times": rng.choice([1, 2, 3]),
+            "turnover_ratio_pct": round(rng.uniform(5, 22), 4),
+            "turnover": round(st["buy_value"] + st["sell_value"], 2),
+            "first_seal_time": "09:48", "last_seal_time": "14:12",
+        })
+    down_items: List[Dict[str, Any]] = []
+    for i, st in enumerate(down_candidates):
+        down_items.append({
+            "thscode": st["thscode"], "ticker": st["ticker"], "name": st["name"],
+            "last_price": round(abs(st["net_value"]) % 20 + 2, 2),
+            "price_change_ratio_pct": round(st["change"] * 100, 4),
+            "first_limit_time": "09:52" if i == 0 else "13:41",
+            "last_limit_time": "10:05" if i == 0 else "14:55",
+            "turnover_ratio_pct": round(rng.uniform(2, 12), 4),
+        })
+    pools = {"limit_up": up_items, "limit_break": break_items, "limit_down": down_items, "statistics": {}}
+    return all_items, org_items, seats, pools
 
 
 def generate() -> Dict[str, Any]:
     rng = random.Random(SEED)
-    all_items, org_items, seats = build_raw(rng)
+    all_items, org_items, seats, pools = build_raw(rng)
     boards = L.build_boards(all_items, org_items, seats)
-    summary = L.build_summary(boards)
+    limit_board = L.build_limit_board(pools["limit_up"], pools["limit_break"], pools["limit_down"])
+    L.enrich_boards(boards, limit_board)
+    summary = L.build_summary(boards, exclude_bond=False)
+    summary_ex_bond = L.build_summary(boards, exclude_bond=True)
+    sentiment = L.build_sentiment(pools.get("statistics"), pools["limit_up"], pools["limit_break"], pools["limit_down"])
 
     now = datetime.now(BEIJING)
     trade_day = now
@@ -151,18 +212,55 @@ def generate() -> Dict[str, Any]:
         "isMock": True,
         "source": "mock-generator",
         "notes": "演示数据：由 scripts/gen_longhu_mock.py 生成，非真实龙虎榜。",
+        "sentiment": sentiment,
         "summary": summary,
+        "summaryExBond": summary_ex_bond,
         "boards": boards,
+    }
+
+
+def build_mock_history(trade_day: datetime) -> Dict[str, Any]:
+    """近 10 个交易日演示走势（供本地预览折线图）。"""
+    picked = []
+    cursor = trade_day
+    while len(picked) < 10:
+        if cursor.weekday() < 5:
+            picked.append(cursor)
+        cursor -= timedelta(days=1)
+    picked.reverse()
+    rng = random.Random(SEED + 7)
+    days = []
+    for d in picked:
+        days.append({
+            "tradeDate": d.strftime("%Y-%m-%d"),
+            "stockCount": rng.randint(45, 85),
+            "totalNet": round(rng.uniform(-8e8, 1.6e9), 2),
+            "orgNet": round(rng.uniform(-6e8, 4e8), 2),
+            "hotMoneyNet": round(rng.uniform(-4e8, 8e8), 2),
+            "seatCount": rng.randint(10, 18),
+            "limitUpCount": None, "breakCount": None, "downCount": None, "sealRate": None,
+        })
+    return {
+        "schemaVersion": 1,
+        "updatedAt": datetime.now(BEIJING).isoformat(timespec="seconds"),
+        "days": days,
+        "detailDates": [],
     }
 
 
 def main() -> int:
     data = generate()
-    out_path = PROJECT_ROOT / "public" / "longhu" / "mock.json"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_dir = PROJECT_ROOT / "public" / "longhu"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / "mock.json"
     out_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    history_path = out_dir / "mock-history.json"
+    history_path.write_text(
+        json.dumps(build_mock_history(datetime.now(BEIJING)), ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     summary = data["summary"]
-    print(f"✓ 龙虎榜 Mock 数据已写入：{out_path}")
+    sentiment = data["sentiment"]
+    print(f"✓ 龙虎榜 Mock 数据已写入：{out_path}（+ mock-history.json）")
     print(
         f"  上榜 {summary['stockCount']} 只 | 总净额 {L.to_yi(summary['totalNet'])} 亿 | "
         f"机构净额 {L.to_yi(summary['orgNet'])} 亿 | 席位 {summary['seatCount']} 个"
@@ -170,6 +268,10 @@ def main() -> int:
     print(
         f"  全部榜 {len(data['boards']['all']['stocks'])} / 机构榜 {len(data['boards']['org']['stocks'])} / "
         f"游资榜 {len(data['boards']['hotMoney']['stocks'])}"
+    )
+    print(
+        f"  情绪：涨停 {sentiment['limitUpCount']} / 炸板 {sentiment['breakCount']} / "
+        f"跌停 {sentiment['downCount']} / 封板率 {sentiment['sealRate']}"
     )
     return 0
 

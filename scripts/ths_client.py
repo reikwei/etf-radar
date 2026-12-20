@@ -191,6 +191,28 @@ class ThsClient:
             params["date"] = date
         return self.get("/api/a-share/special-data/dragon-tiger-list", params)
 
+    def limit_up_pool(self, date_ms: int, page: int = 1, size: int = 200) -> Dict[str, Any]:
+        """涨停股票池：GET /api/a-share/special-data/limit-up-pool（含涨停时间/开板次数/封单额/连板/涨停原因）"""
+        return self.get("/api/a-share/special-data/limit-up-pool", {
+            "date_ms": int(date_ms), "page": page, "size": size,
+        })
+
+    def limit_break_pool(self, date_ms: int, page: int = 1, size: int = 200) -> Dict[str, Any]:
+        """炸板股票池：GET /api/a-share/special-data/limit-break-pool（含开板次数/首末封板时间/换手率）"""
+        return self.get("/api/a-share/special-data/limit-break-pool", {
+            "date_ms": int(date_ms), "page": page, "size": size,
+        })
+
+    def limit_down_pool(self, date_ms: int, page: int = 1, size: int = 200) -> Dict[str, Any]:
+        """跌停股票池：GET /api/a-share/special-data/limit-down-pool（含首末跌停时间/换手率）"""
+        return self.get("/api/a-share/special-data/limit-down-pool", {
+            "date_ms": int(date_ms), "page": page, "size": size,
+        })
+
+    def limit_up_statistics(self, date_ms: int) -> Dict[str, Any]:
+        """涨停强度与晋级统计：GET /api/a-share/special-data/limit-up-statistics（封板率/开板家数/连板分布）"""
+        return self.get("/api/a-share/special-data/limit-up-statistics", {"date_ms": int(date_ms)})
+
     def trading_days(self, start_date: Optional[str] = None, end_date: Optional[str] = None) -> Dict[str, Any]:
         """A 股交易日历：GET /api/a-share/calendar/trading-days（yyyyMMdd）"""
         params: Dict[str, Any] = {}

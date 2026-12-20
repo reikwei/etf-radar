@@ -251,7 +251,16 @@ class PayloadAndMockTest(unittest.TestCase):
                 }],
             },
         }
-        payload = F.build_payload("2026-12-21", now, boards_raw)
+        pools_raw = {
+            "limit_up": [{
+                "ticker": "002119", "limit_up_time": "10:13", "seal_money": 100.0,
+                "continue_day_cnt": 1, "continue_day_text": "首板",
+            }],
+            "limit_break": [],
+            "limit_down": [],
+            "statistics": {},
+        }
+        payload = F.build_payload("2026-12-21", now, boards_raw, pools_raw)
         self.assertEqual(payload["schemaVersion"], 1)
         self.assertEqual(payload["tradeDate"], "2026-12-21")
         self.assertEqual(payload["generatedAt"], "2026-12-21T16:00:00+08:00")
@@ -259,6 +268,15 @@ class PayloadAndMockTest(unittest.TestCase):
         self.assertEqual(payload["summary"]["stockCount"], 1)
         self.assertEqual(payload["boards"]["all"]["stocks"][0]["netValue"], 258028874.45)
         self.assertEqual(payload["boards"]["hotMoney"]["seats"][0]["name"], "席位")
+        # Phase A/B 新增字段
+        self.assertIn("sentiment", payload)
+        self.assertIn("summaryExBond", payload)
+        self.assertEqual(payload["sentiment"]["limitUpCount"], 1)
+        stock = payload["boards"]["all"]["stocks"][0]
+        self.assertEqual(stock["limitBoard"]["status"], "limitUp")
+        self.assertEqual(stock["gameTag"]["key"], "resonance_buy")
+        self.assertFalse(stock["isBond"])
+        self.assertIn("buyingExBond", payload["boards"]["hotMoney"]["seats"][0])
 
     @unittest.skipUnless(MOCK_PATH.exists(), "尚未生成 Mock 数据（运行 python scripts/gen_longhu_mock.py）")
     def test_mock_contract(self):
@@ -287,6 +305,173 @@ class PayloadAndMockTest(unittest.TestCase):
         for seat in seats:
             self.assertEqual(seat["stockCount"], len(seat["rows"]))
         self.assertEqual(data["summary"]["activeSeat"]["name"], seats[0]["name"])
+        # Phase A/B 契约：情绪 / 排除可转债 / 封板质量 / 博弈标签
+        self.assertIn("sentiment", data)
+        self.assertIn("summaryExBond", data)
+        self.assertEqual(data["sentiment"]["limitUpPoolCount"], data["sentiment"]["limitUpCount"])
+        self.assertTrue(any(s.get("isBond") for s in boards["all"]["stocks"]))
+        self.assertTrue(any(s.get("limitBoard") for s in boards["all"]["stocks"]))
+        self.assertTrue(any(s.get("gameTag") for s in boards["all"]["stocks"]))
+        self.assertLess(data["summaryExBond"]["stockCount"], data["summary"]["stockCount"])
+
+    @unittest.skipUnless(
+        (PROJECT_ROOT / "public" / "longhu" / "mock-history.json").exists(),
+        "尚未生成 Mock 历史（运行 python scripts/gen_longhu_mock.py）",
+    )
+    def test_mock_history_contract(self):
+        data = json.loads((PROJECT_ROOT / "public" / "longhu" / "mock-history.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["schemaVersion"], 1)
+        days = data["days"]
+        self.assertEqual(len(days), 10)
+        self.assertEqual([d["tradeDate"] for d in days], sorted(d["tradeDate"] for d in days))
+        for day in days:
+            for key in ("stockCount", "totalNet", "orgNet", "hotMoneyNet", "seatCount"):
+                self.assertIn(key, day)
+            self.assertIsInstance(day["totalNet"], (int, float))
+        self.assertIsInstance(data.get("detailDates"), list)
+
+
+class GameTagTest(unittest.TestCase):
+    def test_sign_combinations(self):
+        self.assertEqual(L.game_tag(10, 20)["key"], "resonance_buy")
+        self.assertEqual(L.game_tag(10, -20)["key"], "org_buy_hot_sell")
+        self.assertEqual(L.game_tag(-10, 20)["key"], "hot_buy_org_sell")
+        self.assertEqual(L.game_tag(-10, -20)["key"], "resonance_sell")
+        self.assertIsNone(L.game_tag(None, 5))
+        self.assertIsNone(L.game_tag(5, None))
+        self.assertIsNone(L.game_tag(0, 5))
+        self.assertIsNone(L.game_tag(5, 0))
+
+
+class LimitBoardTest(unittest.TestCase):
+    def test_build_limit_board(self):
+        up = [{
+            "ticker": "002119", "thscode": "002119.SZ", "limit_up_time": "10:13", "open_times": 1,
+            "seal_money": 105740217.0, "max_seal_money": 1421874491.04, "continue_day_text": "2连板",
+            "continue_day_cnt": 2, "limit_up_reason": "存储芯片", "is_st": False, "is_new": False,
+        }]
+        brk = [{
+            "ticker": "300001", "thscode": "300001.SZ", "open_times": 3, "turnover_ratio_pct": 13.76,
+            "turnover": 299869270.0, "first_seal_time": "11:00", "last_seal_time": "11:05",
+        }]
+        down = [{
+            "ticker": "600001", "thscode": "600001.SH", "first_limit_time": "14:53",
+            "last_limit_time": "15:00", "turnover_ratio_pct": 4.2,
+        }]
+        board = L.build_limit_board(up, brk, down)
+        self.assertEqual(set(board.keys()), {"002119", "300001", "600001"})
+        self.assertEqual(board["002119"]["status"], "limitUp")
+        self.assertEqual(board["002119"]["limitUpTime"], "10:13")
+        self.assertEqual(board["002119"]["continueDayCnt"], 2)
+        self.assertEqual(board["002119"]["limitUpReason"], "存储芯片")
+        self.assertEqual(board["300001"]["status"], "limitBreak")
+        self.assertEqual(board["300001"]["openTimes"], 3)
+        self.assertEqual(board["300001"]["turnoverRatioPct"], 13.76)
+        self.assertEqual(board["600001"]["status"], "limitDown")
+        self.assertEqual(board["600001"]["firstSealTime"], "14:53")
+        # 同一 ticker 优先级：涨停 > 炸板 > 跌停
+        board2 = L.build_limit_board(
+            up,
+            [{"ticker": "002119", "open_times": 2}],
+            [{"ticker": "002119", "turnover_ratio_pct": 1.0}],
+        )
+        self.assertEqual(board2["002119"]["status"], "limitUp")
+        self.assertEqual(L.build_limit_board([], [], []), {})
+
+    def test_enrich_and_exbond_summary(self):
+        all_items = [
+            raw_stock(ticker="000001", thscode="000001.SZ", net_value=100.0, buy_value=300.0, sell_value=200.0, org_net_value=50.0, hot_money_net_value=30.0, change=0.10),
+            raw_stock(ticker="113712", thscode=None, name="圣晖转债", net_value=-2.0, buy_value=10.0, sell_value=12.0, org_net_value=None, hot_money_net_value=-1.0),
+        ]
+        hot_items = [{
+            "name": "席位A",
+            "buying": 39.0,
+            "rows": [
+                raw_stock(ticker="000001", thscode="000001.SZ", hot_money_item_net_value=30.0, org_net_value=50.0, hot_money_net_value=30.0),
+                raw_stock(ticker="113712", thscode=None, name="圣晖转债", hot_money_item_net_value=9.0, hot_money_net_value=-1.0),
+            ],
+        }]
+        boards = L.build_boards(all_items, [], hot_items)
+        limit_board = L.build_limit_board([{"ticker": "000001", "limit_up_time": "09:35", "continue_day_cnt": 1}], [], [])
+        L.enrich_boards(boards, limit_board)
+
+        stock = boards["all"]["stocks"][0]
+        self.assertEqual(stock["gameTag"]["key"], "resonance_buy")
+        self.assertEqual(stock["limitBoard"]["status"], "limitUp")
+        self.assertTrue(boards["all"]["stocks"][1]["isBond"])
+        seat = boards["hotMoney"]["seats"][0]
+        self.assertEqual(seat["stockCount"], 2)
+        self.assertEqual(seat["stockCountExBond"], 1)
+        self.assertAlmostEqual(seat["buyingExBond"], 30.0)
+
+        s_all = L.build_summary(boards, exclude_bond=False)
+        s_ex = L.build_summary(boards, exclude_bond=True)
+        self.assertEqual(s_all["stockCount"], 2)
+        self.assertEqual(s_ex["stockCount"], 1)
+        self.assertAlmostEqual(s_all["totalNet"], 98.0)
+        self.assertAlmostEqual(s_ex["totalNet"], 100.0)
+        self.assertEqual(s_ex["activeSeat"]["name"], "席位A")
+        self.assertAlmostEqual(s_ex["activeSeat"]["buying"], 30.0)
+
+
+class SentimentTest(unittest.TestCase):
+    def test_from_statistics(self):
+        stats = {
+            "seal_rate": 0.746, "limit_up_stock_count": 50, "touched_limit_up_stock_count": 67,
+            "open_stock_count": 17,
+            "page_boards": [{"board_level": "one", "stock_count": 40, "promotion_rate": None}],
+            "exact_boards": [{"board_num": 3, "stock_count": 2}],
+        }
+        s = L.build_sentiment(stats, [{}] * 57, [{}] * 17, [{}] * 20)
+        self.assertAlmostEqual(s["sealRate"], 0.746)
+        self.assertEqual(s["limitUpCount"], 50)
+        self.assertEqual(s["limitUpPoolCount"], 57)
+        self.assertEqual(s["breakCount"], 17)
+        self.assertEqual(s["downCount"], 20)
+        self.assertEqual(s["touchedCount"], 67)
+        self.assertEqual(s["pageBoards"][0]["boardLevel"], "one")
+        self.assertEqual(s["exactBoards"][0]["boardNum"], 3)
+
+    def test_fallback_from_pools(self):
+        up = [{"continue_day_cnt": 1}, {"continue_day_cnt": 2}, {"continue_day_cnt": 3}]
+        s = L.build_sentiment({}, up, [{}], [])
+        self.assertEqual(s["limitUpCount"], 3)
+        self.assertEqual(s["openCount"], 1)
+        self.assertEqual(s["touchedCount"], 4)
+        self.assertAlmostEqual(s["sealRate"], 0.75)
+        self.assertEqual(s["exactBoards"], [{"boardNum": 3, "stockCount": 1}, {"boardNum": 2, "stockCount": 1}])
+        empty = L.build_sentiment(None, [], [], [])
+        self.assertIsNone(empty["sealRate"])
+        self.assertEqual(empty["limitUpCount"], 0)
+
+
+class HistoryTest(unittest.TestCase):
+    def test_pick_recent_trading_days(self):
+        cal = ["20261215", "20261216", "20261217", "20261218", "20261221"]
+        self.assertEqual(L.pick_recent_trading_days(cal, "20261218", 3), ["20261216", "20261217", "20261218"])
+        self.assertEqual(L.pick_recent_trading_days(cal, "20261218", 10), cal[:4])
+        self.assertEqual(L.pick_recent_trading_days(cal, "20261218", 0), [])
+        self.assertEqual(L.pick_recent_trading_days([], "20261218", 3), [])
+
+    def test_upsert_history_day(self):
+        days = [{"tradeDate": "2026-12-17", "totalNet": 1.0}, {"tradeDate": "2026-12-18", "totalNet": 2.0}]
+        out = L.upsert_history_day(days, {"tradeDate": "2026-12-18", "totalNet": 3.0})
+        self.assertEqual([d["tradeDate"] for d in out], ["2026-12-17", "2026-12-18"])
+        self.assertEqual(out[1]["totalNet"], 3.0)
+        out2 = L.upsert_history_day(out, {"tradeDate": "2026-12-16", "totalNet": 0.5})
+        self.assertEqual([d["tradeDate"] for d in out2], ["2026-12-16", "2026-12-17", "2026-12-18"])
+
+    def test_history_entry_from_payload(self):
+        payload = {
+            "tradeDate": "2026-12-18",
+            "summary": {"stockCount": 72, "totalNet": 10.0, "orgNet": -2.0, "hotMoneyNet": 5.0, "seatCount": 15},
+            "sentiment": {"limitUpCount": 50, "breakCount": 17, "downCount": 20, "sealRate": 0.746},
+        }
+        entry = L.history_entry_from_payload(payload)
+        self.assertEqual(entry["tradeDate"], "2026-12-18")
+        self.assertEqual(entry["stockCount"], 72)
+        self.assertEqual(entry["limitUpCount"], 50)
+        self.assertAlmostEqual(entry["sealRate"], 0.746)
 
 
 if __name__ == "__main__":

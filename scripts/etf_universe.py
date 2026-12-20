@@ -158,3 +158,6 @@ LONGHU_DEFAULT_DATE_CUTOFF_HOUR = 16  # 交易日 16:00 之后才允许抓取“
 LONGHU_FINAL_RUN_HOUR = 19            # 19:00 及以后视为最终轮，不再设“未就绪”阈值
 LONGHU_EARLY_MIN_STOCK_COUNT = 20     # 16:00/17:30 早轮：全部榜去重股票数低于该值视为未发布完整，不覆盖旧快照
 LONGHU_ALLOWED_RANGE_DAYS = (1, 3, 10)  # 真实数据里除 1/3 日榜外还会出现 10 日榜（去重取最小值）
+LONGHU_HISTORY_DAYS = 10              # 近 N 日净额走势（longhu_history.json）
+LONGHU_DETAIL_KEEP_DAYS = 5           # 保留最近 N 个交易日的完整明细归档 longhu/<date>.json
+LONGHU_POOL_PAGE_SIZE = 200           # 涨跌停/炸板池单页上限（接口最大 200）

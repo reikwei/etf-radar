@@ -59,6 +59,12 @@
 - **解决方案**：按 `ticker` 去重并保留最小 `range_days`；游资榜股票列表由各席位 `rows` 聚合（累加 `hot_money_item_net_value`）；盘后抓当日必须显式传 `date`（交易日历算）；16:00/17:30 早轮 `stock_count < LONGHU_EARLY_MIN_STOCK_COUNT(20)` 不覆盖旧快照，19:00 最终轮写入。
 - **涉及文件**：`scripts/calc_longhu.py`、`scripts/fetch_longhu.py`、`scripts/etf_universe.py`。
 
+### [同花顺涨跌停池 API] date_ms 必填、偶发 404、池数量与统计口径不同
+- **现象**：`limit-up-pool` 不带 `date_ms` 默认查服务器当前自然日（周末返回空）；带上海零点毫秒戳可取历史交易日；偶发一次 HTTP 404 后重试即恢复；`limit-up-statistics.limit_up_stock_count`(50) 与涨停池条数(57) 不一致（池含 ST/新股等）。
+- **根因**：池接口无默认交易日参数；上游网关偶发抖动；统计口径与股票池口径不同。
+- **解决方案**：`date_ms_of(trade_date)` 计算上海零点毫秒；单页 `size=200` 自动翻页；`ThsClient` 对非 JSON/404 已有退避重试；情绪条以 statistics 为准并额外显示「涨停池」数量；涨停池实测与龙虎榜 72 只重合 27 只、炸板池重合 2 只、跌停池重合 15 只。
+- **涉及文件**：`scripts/ths_client.py`、`scripts/fetch_longhu.py`、`scripts/calc_longhu.py`。
+
 ### [前端渲染] 仪表盘分数被指针穿过；本地真实数据被标 Mock
 - **现象**：ECharts gauge 的 `detail` 与指针重叠；把真实 `latest.json` 放入 `public/data` 仍显示“演示数据（Mock）”。
 - **根因**：`detail` 位于圆心上方与指针路径重叠；`dataSource.ts` 回退分支强行 `isMock: true`。
@@ -103,9 +109,9 @@
 - **注意事项**：必须等 React 页脚挂载后再发 JSONP（官方脚本回调常早于 SPA 首屏挂载，数字填不进去）；`referrerPolicy='no-referrer-when-downgrade'` 带 Referer 按域名归类；6s 超时/失败静默隐藏；`localhost/127.0.0.1` 跳过不发请求；StrictMode 开发态会双发请求（生产不受影响）；“起始数字”通过 `VISIT_COUNTER_BASE` 基数叠加（仅展示层，全 0 即真实值）。
 
 ### 龙虎榜数据层（抓取 + 纯函数汇总）
-- **位置/调用方式**：`scripts/calc_longhu.py`（`dedupe_stocks` / `build_boards` / `build_summary` / `evaluate_readiness`）+ `scripts/fetch_longhu.py`（`--data-dir`、`--date`、`--force`、`--dry-run`）；输出 `data` 分支 `longhu.json` + `longhu_status.json`。
-- **适用场景**：`update-longhu.yml` 盘后 16:00 / 17:30 / 19:00 三轮抓取；本地回补 `python scripts/fetch_longhu.py --data-dir .local-data --date 2026-12-18`。
-- **注意事项**：金额保留原始「元」、涨跌幅/比例保留小数，前端 `money()` 展示；`update-longhu.yml` 与 `update-data.yml` 共用 `concurrency: group: update-data`，避免并发 force push `data` 分支冲突。
+- **位置/调用方式**：`scripts/calc_longhu.py`（`dedupe_stocks` / `build_boards` / `build_summary(exclude_bond)` / `build_limit_board` / `enrich_boards` / `build_sentiment` / `game_tag` / 历史 helpers / `evaluate_readiness`）+ `scripts/fetch_longhu.py`（`--date`、`--force`、`--dry-run`、`--backfill-history N`、`--backfill-detail M`）；输出 `data` 分支 `longhu.json` / `longhu_history.json` / `longhu/<date>.json`（保留 5 日）/ `longhu_status.json`。
+- **适用场景**：`update-longhu.yml` 盘后 16:00 / 17:30 / 19:00 三轮抓取（每轮 7 请求：3 榜 + 3 池 + 1 统计）；本地回补 `python scripts/fetch_longhu.py --data-dir .local-data --date 2026-12-18 --backfill-history 10 --backfill-detail 1`（缺失日期才请求）。
+- **注意事项**：金额保留原始「元」、涨跌幅/比例保留小数；`hot_money` 席位 `buying` 等于 rows 的 `hot_money_item_net_value` 之和（已实测），故 `buyingExBond/stockCountExBond` 可精确排除可转债；正常 cron 不带 `--backfill-*` 不产生额外请求；与 `update-data.yml` 共用 `concurrency: group: update-data`。
 
 ### 独立静态子页面（public/longhu/index.html）
 - **位置/调用方式**：`public/longhu/index.html` 自包含（内联 CSS/JS、无构建依赖），Vite 原样复制到 `dist/longhu/` → Pages 路径 `etf.lq.hk/longhu/`；数据读同一 `data` 分支 `longhu.json`（8s 超时回退 `./mock.json`）。
@@ -121,4 +127,5 @@
 - **口径单一来源**：阈值/权重/ETF 清单只在 `scripts/etf_universe.py`；前端仅保留图表着色所需的最小阈值副本并须同步。
 - **交易日与 20 日均线**：交易日由日历判定；`trade_date` 之前的历史 bar 才计入 20 日均线，保证休市日调试与交易时段口径一致。
 - **收盘缓冲区 30 分钟**：GitHub Actions cron 常延迟 5–20 分钟，`SESSION_BUFFER_END_MINUTES` 从 5 放宽到 30，避免 15:00 收盘快照因窗口校验被整轮跳过；15:00 后 `elapsed` 固定 240，`delta_minutes` 用 `elapsed` 差计算不会虚增。
-- **龙虎榜三轮抓取 + 未就绪保护**：交易日 16:00 / 17:30 / 19:00（UTC `0 8`、`30 9`、`0 11`，周一至周五）；16:00/17:30 早轮全部榜去重标的数 `< 20` 视为未发布完整、保留旧 `longhu.json`，19:00 最终轮不设门槛；`longhu.json` 只保留最新、不按日归档（避免 `data` 分支膨胀）。
+- **龙虎榜三轮抓取 + 未就绪保护**：交易日 16:00 / 17:30 / 19:00（UTC `0 8`、`30 9`、`0 11`，周一至周五）；16:00/17:30 早轮全部榜去重标的数 `< 20` 视为未发布完整、保留旧 `longhu.json`，19:00 最终轮不设门槛；每天把完整明细归档到 `longhu/<date>.json`（仅保留最近 5 日），另维护 `longhu_history.json`（近 10 日净额 summary + `detailDates`）；回补只在显式 `--backfill-history/--backfill-detail` 时发请求。
+- **龙虎榜增强字段口径（不做假数据）**：封板质量来自 `limit-up-pool`（limit_up_time/open_times/seal_money/max_seal_money/continue_day_text/limit_up_reason）、`limit-break-pool`（open_times/首末封板/换手率）、`limit-down-pool`（首末跌停/换手率）；情绪来自 `limit-up-statistics`；“交易所上榜类型（偏离值/换手率/连续三日）”“流通市值”“全量换手率”开放 API 不提供 → 只用题材/涨停原因、净额占比、炸板/跌停池换手率替代，页面文案不冒充；北向/量化席位无全量数据（个股前五席位明细需 72 请求/轮，暂不做）；“锁仓”不下结论，只做连续上榜/席位再现等可验证信号。

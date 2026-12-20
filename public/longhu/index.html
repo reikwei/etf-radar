@@ -125,8 +125,8 @@
     .flow-item:hover { background: #f8fafc; }
     .flow-item.active { background: var(--rose-soft); border-color: #fecdd3; }
     .flow-main { grid-area: main; min-width: 0; }
-    .flow-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .flow-name b { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .flow-name { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; min-width: 0; }
+    .flow-name b { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .badge { flex: 0 0 auto; font-size: 10px; padding: 1px 6px; border-radius: 6px; background: #f1f5f9; color: var(--muted); border: 1px solid var(--line-soft); }
     .flow-meta { margin-top: 2px; font-size: 11px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .flow-meta .chg-up { color: var(--up); }
@@ -181,6 +181,57 @@
     .detail-empty { color: var(--faint); font-size: 11.5px; padding: 4px 0 6px; line-height: 1.7; }
     .state { padding: 26px 16px; text-align: center; color: var(--faint); font-size: 12px; }
 
+    .recap {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+      background: linear-gradient(90deg, #fff1f2, #fff7ed); border: 1px solid #fecdd3;
+      border-radius: 12px; padding: 10px 14px; font-size: 12.5px; line-height: 1.65;
+      color: #7f1d1d; margin-bottom: 12px;
+    }
+    .recap .recap-tag { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 999px; background: var(--up); color: #fff; }
+    .recap .recap-note { color: #9f1239; opacity: 0.8; font-size: 11px; }
+    .date-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .date-bar .date-label { font-size: 11px; color: var(--faint); margin-right: 2px; }
+    .date-chip { border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+    .date-chip:hover { border-color: #cbd5e1; }
+    .date-chip[aria-pressed="true"] { border-color: #fb7185; background: var(--rose-soft); color: var(--up); font-weight: 600; }
+    .mood {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; background: var(--panel);
+      border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 12px; padding: 9px 14px;
+      box-shadow: var(--shadow); margin-bottom: 14px; font-size: 12px; color: var(--muted);
+    }
+    .mood .mood-item { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+    .mood .mood-item b { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .mood .mood-sep { width: 1px; height: 14px; background: var(--line); }
+    .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 15px 10px; }
+    .search-input {
+      flex: 1 1 160px; min-width: 120px; max-width: 260px; font: inherit; font-size: 12px;
+      border: 1px solid var(--line); border-radius: 9px; padding: 5px 10px; background: #fff; color: var(--text);
+    }
+    .search-input::placeholder { color: var(--faint); }
+    .toggle-btn {
+      display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line);
+      background: #fff; color: var(--muted); border-radius: 9px; padding: 5px 10px;
+      font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap;
+    }
+    .toggle-btn[aria-pressed="true"] { border-color: #fb7185; background: var(--rose-soft); color: var(--up); font-weight: 600; }
+    .badge.limit-up { background: #fff1f2; color: #be123c; border-color: #fecdd3; font-weight: 600; }
+    .badge.limit-down { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; font-weight: 600; }
+    .badge.limit-break { background: #fffbeb; color: #b45309; border-color: #fde68a; font-weight: 600; }
+    .badge.bond { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+    .badge.game { border-color: transparent; font-weight: 600; }
+    .badge.game.resonance_buy { background: #ffe4e6; color: #be123c; }
+    .badge.game.org_buy_hot_sell { background: #ede9fe; color: #5b21b6; }
+    .badge.game.hot_buy_org_sell { background: #e0f2fe; color: #075985; }
+    .badge.game.resonance_sell { background: #dcfce7; color: #166534; }
+    .limit-line { margin-top: 2px; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .limit-line .hl { color: var(--up); font-weight: 600; }
+    .limit-line .hl-down { color: var(--down); font-weight: 600; }
+    .history-panel { margin-bottom: 14px; }
+    .history-body { padding: 0 15px 12px; }
+    .history-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .history-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+    .history-svg { width: 100%; height: auto; display: block; }
+    .history-empty { color: var(--faint); font-size: 11.5px; padding: 6px 0; }
     .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 16px 4px 0; font-size: 11px; color: var(--faint); line-height: 1.7; }
     .foot b { color: var(--muted); font-weight: 600; }
 
@@ -227,6 +278,7 @@
   </header>
 
   <div class="banner err hidden" id="errorBanner" role="alert"></div>
+  <div class="banner hidden" id="viewBanner"></div>
 
   <section class="hero">
     <div>
@@ -236,7 +288,29 @@
     <div class="hero-quote">保留买卖额与净额原始符号<br>上榜不代表后续价格方向</div>
   </section>
 
+  <section class="recap hidden" id="recapBar" aria-label="联动复盘摘要"></section>
+
+  <div class="date-bar hidden" id="dateBar" aria-label="交易日切换"></div>
+
   <section class="metrics" id="metrics" aria-label="核心指标"></section>
+
+  <section class="mood hidden" id="moodBar" aria-label="市场情绪"></section>
+
+  <article class="panel history-panel hidden" id="historyPanel">
+    <header class="panel-head">
+      <div>
+        <div class="panel-title">近 10 日净额走势</div>
+        <div class="panel-sub">全榜净额 vs 机构净额（亿元 · 全部榜去重口径）</div>
+      </div>
+    </header>
+    <div class="history-body">
+      <div class="history-legend">
+        <span><i style="background:#e11d48"></i>全榜净额</span>
+        <span><i style="background:#3b82f6"></i>机构净额</span>
+      </div>
+      <div id="historyChart"></div>
+    </div>
+  </article>
 
   <section class="layout">
     <article class="panel">
@@ -261,6 +335,17 @@
           </label>
         </div>
       </header>
+      <div class="filter-bar">
+        <input type="search" id="searchInput" class="search-input" placeholder="搜索代码 / 名称 / 概念" aria-label="搜索标的" />
+        <select id="gameFilter" aria-label="博弈标签筛选">
+          <option value="all">全部博弈结构</option>
+          <option value="resonance_buy">机构游资共振</option>
+          <option value="org_buy_hot_sell">机构买·游资砸</option>
+          <option value="hot_buy_org_sell">游资接·机构砸</option>
+          <option value="resonance_sell">机构游资共振卖出</option>
+        </select>
+        <button type="button" class="toggle-btn" id="exBondBtn" aria-pressed="false">排除可转债</button>
+      </div>
       <div class="flow-list" id="flowList" aria-live="polite"></div>
       <div class="panel-foot">
         <span id="flowCount">—</span>
@@ -303,16 +388,26 @@
 (() => {
   'use strict';
 
-  const REMOTE_URL = 'https://raw.githubusercontent.com/reikwei/etf-radar/data/longhu.json';
+  const REMOTE_BASE = 'https://raw.githubusercontent.com/reikwei/etf-radar/data';
+  const REMOTE_URL = `${REMOTE_BASE}/longhu.json`;
+  const HISTORY_URL = `${REMOTE_BASE}/longhu_history.json`;
+  const ETF_URL = `${REMOTE_BASE}/latest.json`;
   const LOCAL_URL = './mock.json';
+  const LOCAL_HISTORY_URL = './mock-history.json';
+  const LOCAL_ETF_URL = '../data/latest.json';
   const POLL_MS = 60000;
   const DEFAULT_LIMIT = 24;
   const BOARD_LABEL = { all: '全部榜', org: '机构榜', hotMoney: '游资榜' };
   const SORT_FIELD = { net: 'netValue', org: 'orgNetValue', hot: 'hotMoneyNetValue', abs: 'netValue' };
+  const LIMIT_STATUS_LABEL = { limitUp: '涨停', limitDown: '跌停', limitBreak: '炸板' };
+  const LIMIT_BADGE_CLASS = { limitUp: 'limit-up', limitDown: 'limit-down', limitBreak: 'limit-break' };
 
   const $ = (id) => document.getElementById(id);
   const state = {
     data: null,
+    latest: null,
+    history: null,
+    etf: null,
     origin: null,
     loading: true,
     refreshing: false,
@@ -322,6 +417,11 @@
     expanded: false,
     selectedKey: null,
     selectedSeat: null,
+    exBond: false,
+    gameFilter: 'all',
+    search: '',
+    viewDate: 'latest',
+    detailCache: {},
   };
 
   const esc = (v) => String(v ?? '—').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -406,8 +506,68 @@
         state.error = (err && err.message) || '数据加载失败';
       }
     }
-    if (data) { state.data = data; state.origin = origin; }
+    if (data) {
+      state.latest = data;
+      state.origin = origin;
+      if (state.viewDate === 'latest') state.data = data;
+    }
+
+    // 近 10 日历史走势（可选，失败不影响主流程）
+    try {
+      let history = null;
+      try {
+        history = await fetchJson(`${HISTORY_URL}?v=${stamp}`, 8000);
+      } catch (err) {
+        if (origin === 'mock') history = await fetchJson(`${LOCAL_HISTORY_URL}?v=${stamp}`);
+      }
+      if (history && Array.isArray(history.days)) state.history = history;
+    } catch (err) { /* 历史走势不可用 */ }
+
+    // ETF 资金监控最新数据（用于联动复盘摘要）
+    try {
+      let etf = null;
+      try {
+        etf = await fetchJson(`${ETF_URL}?v=${stamp}`, 8000);
+      } catch (err) {
+        etf = await fetchJson(`${LOCAL_ETF_URL}?v=${stamp}`);
+      }
+      if (etf && etf.marketSummary) state.etf = etf;
+    } catch (err) { /* ETF 摘要不可用 */ }
+
     state.loading = false;
+    state.refreshing = false;
+    renderAll();
+  }
+
+  async function selectDate(date) {
+    if (!date || date === state.viewDate) return;
+    if (date === 'latest') {
+      state.viewDate = 'latest';
+      state.data = state.latest;
+      state.selectedKey = null;
+      state.selectedSeat = null;
+      renderAll();
+      return;
+    }
+    state.refreshing = true;
+    renderAll();
+    try {
+      let detail = state.detailCache[date];
+      if (!detail) {
+        detail = await fetchJson(`${REMOTE_BASE}/longhu/${date}.json?v=${Date.now()}`, 8000);
+        if (!isValid(detail)) throw new Error('历史明细结构不合法');
+        state.detailCache[date] = detail;
+      }
+      state.viewDate = date;
+      state.data = detail;
+      state.selectedKey = null;
+      state.selectedSeat = null;
+      state.error = null;
+    } catch (err) {
+      state.error = `历史交易日 ${date} 明细加载失败：${(err && err.message) || '未知错误'}`;
+      state.viewDate = 'latest';
+      state.data = state.latest;
+    }
     state.refreshing = false;
     renderAll();
   }
@@ -430,14 +590,187 @@
     }
   }
 
+  function activeSummary() {
+    if (!state.data) return {};
+    if (state.exBond && state.data.summaryExBond) return state.data.summaryExBond;
+    return state.data.summary || {};
+  }
+
+  function renderViewBanner() {
+    const banner = $('viewBanner');
+    if (state.viewDate !== 'latest') {
+      banner.classList.remove('hidden');
+      banner.textContent = `正在查看历史交易日 ${state.viewDate} 的存档明细（非最新）；点「最新」可返回当前交易日。`;
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  function renderRecap() {
+    const el = $('recapBar');
+    const d = state.data;
+    const summary = activeSummary();
+    if (!d || !summary || summary.stockCount === undefined) {
+      el.classList.add('hidden');
+      el.innerHTML = '';
+      return;
+    }
+    const etf = state.etf;
+    const sent = d.sentiment || {};
+    const parts = [];
+    if (etf && etf.marketSummary) {
+      const ms = etf.marketSummary;
+      const netWord = Number(ms.totalEstNetInflow) >= 0 ? '净申购' : '净赎回';
+      const etfNetText = `${Number(ms.totalEstNetInflow) > 0 ? '+' : ''}${fmt(ms.totalEstNetInflow, 2)} 亿`;
+      parts.push(
+        `宽基 ETF 成交 <b>${esc(fmt(ms.totalTurnover, 2))} 亿</b>（${esc(fmt(ms.paceRatio, 2))}x 20日均），预估${netWord} <b class="${tone(ms.totalEstNetInflow)}">${esc(etfNetText)}</b>`
+      );
+      if (etf.tradingDate && etf.tradingDate !== d.tradeDate) {
+        parts.push(`<span class="recap-note">（ETF 数据日期 ${esc(etf.tradingDate)}）</span>`);
+      }
+      if (etf.isMock) parts.push('<span class="recap-note">（ETF 为演示数据）</span>');
+    }
+    const active = summary.activeSeat;
+    parts.push(
+      `龙虎榜全榜净额 <b>${esc(signedMoney(summary.totalNet))}</b>、机构净额 <b class="${tone(summary.orgNet)}">${esc(signedMoney(summary.orgNet))}</b>、游资净额 <b class="${tone(summary.hotMoneyNet)}">${esc(signedMoney(summary.hotMoneyNet))}</b>` +
+      (active ? `（${esc(active.name)} 最活跃 ${esc(signedMoney(active.buying))}）` : '')
+    );
+    if (sent.limitUpCount !== undefined && sent.limitUpCount !== null) {
+      const seal = isNum(sent.sealRate) ? ` / 封板率 <b>${(sent.sealRate * 100).toFixed(1)}%</b>` : '';
+      parts.push(`情绪：涨停 <b>${esc(sent.limitUpCount)}</b> / 跌停 <b>${esc(sent.downCount ?? '—')}</b> / 炸板 <b>${esc(sent.breakCount ?? '—')}</b>${seal}`);
+    }
+    if (etf && etf.marketSummary && isNum(etf.marketSummary.totalEstNetInflow) && isNum(summary.orgNet)) {
+      const etfSign = Number(etf.marketSummary.totalEstNetInflow) >= 0 ? 1 : -1;
+      const orgSign = Number(summary.orgNet) >= 0 ? 1 : -1;
+      parts.push(`<span class="recap-note">${etfSign === orgSign ? 'ETF 资金与龙虎榜机构净额同向' : 'ETF 资金与龙虎榜机构净额方向背离'}</span>`);
+    }
+    el.innerHTML = `<span class="recap-tag">一句话复盘</span><span>${parts.join('；')}</span>`;
+    el.classList.remove('hidden');
+  }
+
+  function renderDateBar() {
+    const el = $('dateBar');
+    const detailDates = state.history && Array.isArray(state.history.detailDates) ? state.history.detailDates.slice() : [];
+    const latestDate = state.latest ? state.latest.tradeDate : null;
+    const options = [];
+    if (latestDate) options.push({ value: 'latest', label: `最新 ${latestDate}` });
+    detailDates
+      .filter((d) => d && d !== latestDate)
+      .sort()
+      .reverse()
+      .slice(0, 5)
+      .forEach((date) => options.push({ value: date, label: date }));
+    if (options.length <= 1) {
+      el.classList.add('hidden');
+      el.innerHTML = '';
+      return;
+    }
+    el.innerHTML = '<span class="date-label">交易日：</span>' + options.map((o) =>
+      `<button type="button" class="date-chip" data-date="${esc(o.value)}" aria-pressed="${state.viewDate === o.value}">${esc(o.label)}</button>`
+    ).join('');
+    el.classList.remove('hidden');
+  }
+
+  function renderMood() {
+    const el = $('moodBar');
+    const sent = state.data && state.data.sentiment;
+    if (!sent || (sent.limitUpCount === undefined && sent.breakCount === undefined && sent.downCount === undefined)) {
+      el.classList.add('hidden');
+      el.innerHTML = '';
+      return;
+    }
+    const items = [];
+    const add = (label, value, cls = '') => items.push(`<span class="mood-item">${label} <b class="${cls}">${value}</b></span>`);
+    add('涨停', esc(sent.limitUpCount ?? '—'), 'up');
+    add('跌停', esc(sent.downCount ?? '—'), 'down');
+    add('炸板', esc(sent.breakCount ?? '—'));
+    if (isNum(sent.sealRate)) add('封板率', `${(sent.sealRate * 100).toFixed(1)}%`);
+    if (sent.touchedCount !== undefined && sent.touchedCount !== null) add('触板', esc(sent.touchedCount));
+    const topBoards = (sent.exactBoards || []).filter((b) => isNum(b.boardNum) && b.boardNum >= 2).slice(0, 3);
+    if (topBoards.length) add('连板', topBoards.map((b) => `${esc(b.boardNum)}板×${esc(b.stockCount)}`).join(' / '));
+    if (sent.limitUpPoolCount !== undefined && sent.limitUpPoolCount !== sent.limitUpCount) add('涨停池', esc(sent.limitUpPoolCount));
+    el.innerHTML = items.join('<span class="mood-sep" aria-hidden="true"></span>');
+    el.classList.remove('hidden');
+  }
+
+  function renderHistory() {
+    const panel = $('historyPanel');
+    const box = $('historyChart');
+    const days = state.history && Array.isArray(state.history.days) ? state.history.days.slice(-10) : [];
+    if (days.length < 2) {
+      panel.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    panel.classList.remove('hidden');
+
+    const W = Math.max(300, Math.round(box.clientWidth || 740));
+    const H = 190;
+    const padL = W < 520 ? 40 : 46;
+    const padR = 14;
+    const padT = 14;
+    const padB = 26;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const series = [
+      { key: 'totalNet', color: '#e11d48', label: '全榜净额' },
+      { key: 'orgNet', color: '#3b82f6', label: '机构净额' },
+    ];
+    let minV = 0;
+    let maxV = 0;
+    days.forEach((d) => series.forEach((s) => {
+      const v = Number(d[s.key]);
+      if (Number.isFinite(v)) {
+        minV = Math.min(minV, v);
+        maxV = Math.max(maxV, v);
+      }
+    }));
+    if (minV === maxV) {
+      minV -= 1e8;
+      maxV += 1e8;
+    }
+    const range = maxV - minV;
+    const x = (i) => padL + (days.length === 1 ? plotW / 2 : (i / (days.length - 1)) * plotW);
+    const y = (v) => padT + ((maxV - v) / range) * plotH;
+
+    const svgParts = [
+      `<line x1="${padL}" y1="${y(0).toFixed(1)}" x2="${W - padR}" y2="${y(0).toFixed(1)}" stroke="#cbd5e1" stroke-dasharray="3 3" stroke-width="1"/>`,
+    ];
+    [maxV, (maxV + minV) / 2, minV].forEach((t) => {
+      svgParts.push(`<text x="${padL - 6}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#94a3b8">${(t / 1e8).toFixed(1)}</text>`);
+    });
+    series.forEach((s) => {
+      const pts = days
+        .map((d, i) => {
+          const v = Number(d[s.key]);
+          return Number.isFinite(v) ? `${x(i).toFixed(1)},${y(v).toFixed(1)}` : null;
+        })
+        .filter(Boolean);
+      if (pts.length > 1) {
+        svgParts.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="${s.color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`);
+      }
+      days.forEach((d, i) => {
+        const v = Number(d[s.key]);
+        if (!Number.isFinite(v)) return;
+        const tip = `${d.tradeDate} ${s.label}：${signedMoney(v)}`;
+        svgParts.push(`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.8" fill="${s.color}"><title>${esc(tip)}</title></circle>`);
+      });
+    });
+    days.forEach((d, i) => {
+      if (days.length > 6 && i % 2 === 1 && i !== days.length - 1) return;
+      svgParts.push(`<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#94a3b8">${esc(String(d.tradeDate || '').slice(5))}</text>`);
+    });
+    box.innerHTML = `<svg class="history-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="近 10 日全榜净额与机构净额走势">${svgParts.join('')}</svg>`;
+  }
+
   function renderMetrics() {
-    const s = (state.data && state.data.summary) || {};
+    const s = activeSummary();
     const active = s.activeSeat || null;
     $('metrics').innerHTML = `
       <article class="metric">
         <div class="metric-label">上榜股票</div>
         <div class="metric-value tabular">${esc(s.stockCount ?? '—')}</div>
-        <div class="metric-note">全部榜（去重后，含可转债）</div>
+        <div class="metric-note">${state.exBond ? '全部榜（已排除可转债）' : '全部榜（去重后，含可转债）'}</div>
       </article>
       <article class="metric">
         <div class="metric-label">全榜净额</div>
@@ -482,8 +815,45 @@
     return arr;
   }
 
+  function searchMatch(s, q) {
+    if (!q) return true;
+    const hay = [s.name, s.ticker, s.thscode, ...(s.concepts || []), ...(s.seats || [])].join(' ').toLowerCase();
+    return hay.includes(q);
+  }
+
+  function buildLimitLine(lb) {
+    if (!lb) return '';
+    const parts = [];
+    if (lb.status === 'limitUp') {
+      parts.push(`封板 <span class="hl tabular">${esc(lb.limitUpTime || '—')}</span>`);
+      if (lb.openTimes !== null && lb.openTimes !== undefined) parts.push(`开板 ${esc(lb.openTimes)} 次`);
+      if (isNum(lb.sealMoney)) parts.push(`封单 ${esc(money(lb.sealMoney))}`);
+      if (isNum(lb.maxSealMoney)) parts.push(`峰值封单 ${esc(money(lb.maxSealMoney))}`);
+      if (isNum(lb.turnoverRatioPct)) parts.push(`换手 ${esc(fmt(lb.turnoverRatioPct, 1))}%`);
+      if (lb.limitUpReason) parts.push(esc(lb.limitUpReason));
+    } else if (lb.status === 'limitBreak') {
+      parts.push('<span class="hl">炸板</span>');
+      if (lb.openTimes !== null && lb.openTimes !== undefined) parts.push(`开板 ${esc(lb.openTimes)} 次`);
+      if (lb.firstSealTime) parts.push(`首封 ${esc(lb.firstSealTime)}`);
+      if (lb.lastSealTime) parts.push(`末封 ${esc(lb.lastSealTime)}`);
+      if (isNum(lb.turnoverRatioPct)) parts.push(`换手 ${esc(fmt(lb.turnoverRatioPct, 1))}%`);
+    } else if (lb.status === 'limitDown') {
+      parts.push('<span class="hl-down">跌停</span>');
+      if (lb.firstSealTime) parts.push(`${esc(lb.firstSealTime)}${lb.lastSealTime ? '–' + esc(lb.lastSealTime) : ''}`);
+      if (isNum(lb.turnoverRatioPct)) parts.push(`换手 ${esc(fmt(lb.turnoverRatioPct, 1))}%`);
+    }
+    return parts.length ? `<div class="limit-line">${parts.join(' · ')}</div>` : '';
+  }
+
   function renderFlow() {
-    const stocks = sortStocks(currentBoard().stocks);
+    const q = (state.search || '').trim().toLowerCase();
+    const allBoardStocks = currentBoard().stocks || [];
+    const filtered = allBoardStocks.filter((s) => {
+      if (state.exBond && s.isBond) return false;
+      if (state.gameFilter !== 'all' && (!s.gameTag || s.gameTag.key !== state.gameFilter)) return false;
+      return searchMatch(s, q);
+    });
+    const stocks = sortStocks(filtered);
     const limit = state.expanded ? stocks.length : DEFAULT_LIMIT;
     const view = stocks.slice(0, limit);
     let maxAbs = 1;
@@ -504,10 +874,19 @@
           const orgTxt = isNum(s.orgNetValue) ? `机构 ${money(s.orgNetValue)}` : '机构 —';
           const hotTxt = isNum(s.hotMoneyNetValue) ? `游资 ${money(s.hotMoneyNetValue)}` : '游资 —';
           const sub = isNum(s.netRate) ? `占比 ${pct(s.netRate)}` : '';
+          const lb = s.limitBoard || null;
+          const badges = [`<span class="badge">${esc(rangeLabel(s.rangeDays))}</span>`];
+          if (lb && LIMIT_STATUS_LABEL[lb.status]) {
+            const lbText = lb.status === 'limitUp' ? `涨停${lb.continueDayText ? '·' + lb.continueDayText : ''}` : LIMIT_STATUS_LABEL[lb.status];
+            badges.push(`<span class="badge ${LIMIT_BADGE_CLASS[lb.status]}">${esc(lbText)}</span>`);
+          }
+          if (s.isBond) badges.push('<span class="badge bond">转债</span>');
+          if (s.gameTag) badges.push(`<span class="badge game ${esc(s.gameTag.key)}">${esc(s.gameTag.label)}</span>`);
           return `<div class="flow-item${active}" role="button" tabindex="0" data-key="${esc(key)}" aria-pressed="${state.selectedKey === key}">
             <div class="flow-main">
-              <div class="flow-name"><b title="${esc(s.name)}">${esc(s.name)}</b><span class="badge">${esc(rangeLabel(s.rangeDays))}</span></div>
+              <div class="flow-name"><b title="${esc(s.name)}">${esc(s.name)}</b>${badges.join('')}</div>
               <div class="flow-meta"><span class="tabular">${esc(stockCode(s))}</span> · <span class="${chgCls} tabular">${esc(pct(s.change))}</span> · <span class="tabular">${esc(orgTxt)}</span> · <span class="tabular">${esc(hotTxt)}</span></div>
+              ${buildLimitLine(lb)}
             </div>
             <div class="flow-track" aria-hidden="true">${bar}</div>
             <div class="flow-value">
@@ -516,13 +895,15 @@
             </div>
           </div>`;
         }).join('')
-      : `<div class="state">${state.data ? '该榜单暂无数据' : '正在加载龙虎榜数据…'}</div>`;
+      : `<div class="state">${state.data ? '当前筛选条件下暂无数据' : '正在加载龙虎榜数据…'}</div>`;
 
     const boardName = BOARD_LABEL[state.board] || '';
+    const filteredNote = stocks.length !== allBoardStocks.length ? ` / 总 ${allBoardStocks.length} 只` : '';
+    const exNote = state.exBond ? ' · 已排除可转债' : '';
     const suffix = stocks.length > DEFAULT_LIMIT
       ? (state.expanded ? '（已展开全部）' : `（显示前 ${DEFAULT_LIMIT} 只）`)
       : '';
-    $('flowCount').textContent = `${boardName} · 共 ${stocks.length} 只${suffix}`;
+    $('flowCount').textContent = `${boardName} · 共 ${stocks.length} 只${filteredNote}${exNote}${suffix}`;
     const more = $('toggleMore');
     more.classList.toggle('hidden', stocks.length <= DEFAULT_LIMIT);
     more.textContent = state.expanded ? '收起' : `展开全部（${stocks.length}）`;
@@ -531,19 +912,39 @@
     });
   }
 
+  function seatVisibleRows(seat) {
+    const rows = seat.rows || [];
+    return state.exBond ? rows.filter((r) => !r.isBond) : rows;
+  }
+
+  function seatView(seat) {
+    const rows = seatVisibleRows(seat);
+    if (state.exBond) {
+      const buying = seat.buyingExBond !== undefined && seat.buyingExBond !== null
+        ? seat.buyingExBond
+        : rows.reduce((sum, r) => sum + (Number(r.hotMoneyItemNetValue) || 0), 0);
+      return { rows, count: rows.length, buying };
+    }
+    return { rows, count: seat.stockCount, buying: seat.buying };
+  }
+
   function renderSeats() {
     const seats = ((state.data && state.data.boards && state.data.boards.hotMoney) || {}).seats || [];
     const el = $('seatList');
-    if (!seats.length) {
+    const visible = seats
+      .map((seat, idx) => ({ seat, idx }))
+      .filter(({ seat }) => !state.exBond || seatView(seat).count > 0);
+    if (!visible.length) {
       el.innerHTML = '<div class="state">暂无活跃席位数据</div>';
       return;
     }
-    el.innerHTML = seats.map((seat, idx) => {
+    el.innerHTML = visible.map(({ seat, idx }) => {
+      const view = seatView(seat);
       const active = state.selectedSeat === idx ? ' active' : '';
-      const top = seat.rows && seat.rows[0] ? seat.rows[0].name : '—';
+      const top = view.rows[0] ? view.rows[0].name : '—';
       return `<button type="button" class="seat${active}" data-seat="${idx}" aria-pressed="${state.selectedSeat === idx}">
-        <span class="seat-nm"><b>${esc(seat.name)}</b><small>${esc(top)} 等 ${esc(seat.stockCount)} 只</small></span>
-        <strong class="${tone(seat.buying)}">${esc(money(seat.buying))}</strong>
+        <span class="seat-nm"><b>${esc(seat.name)}</b><small>${esc(top)} 等 ${esc(view.count)} 只</small></span>
+        <strong class="${tone(view.buying)}">${esc(money(view.buying))}</strong>
       </button>`;
     }).join('');
   }
@@ -587,10 +988,35 @@
       if (s.orgBuyNum !== null && s.orgBuyNum !== undefined) parts.push(kv('机构买 / 卖家数', `${esc(s.orgBuyNum)} / ${esc(s.orgSellNum ?? '—')}`));
       if (isNum(s.hotMoneyItemNetValue)) parts.push(kv('该股游资合计', esc(signedMoney(s.hotMoneyItemNetValue)), tone(s.hotMoneyItemNetValue)));
       if (s.hotRank !== null && s.hotRank !== undefined) parts.push(kv('同花顺人气排名', esc(s.hotRank)));
-      const reason = s.limitReason ? `<div class="detail-tags"><span class="tag reason">上榜原因：${esc(s.limitReason)}</span></div>` : '';
+      if (s.isBond) parts.push(kv('类型', '可转债（T+0 / 无涨跌幅限制）'));
+      if (s.gameTag) {
+        const tagCls = s.gameTag.key === 'resonance_buy' ? 'up' : s.gameTag.key === 'resonance_sell' ? 'down' : '';
+        parts.push(kv('博弈结构', esc(s.gameTag.label), tagCls));
+      }
+      const lb = s.limitBoard || null;
+      const limitTags = [];
+      if (lb) {
+        if (lb.status === 'limitUp') {
+          parts.push(kv('涨停 / 连板', `涨停${lb.continueDayText ? ' · ' + esc(lb.continueDayText) : ''}`, 'up'));
+          if (lb.limitUpTime) parts.push(kv('首次封板时间', esc(lb.limitUpTime)));
+          if (lb.openTimes !== null && lb.openTimes !== undefined) parts.push(kv('开板次数', `${esc(lb.openTimes)} 次`));
+          if (isNum(lb.sealMoney)) parts.push(kv('封单额', esc(money(lb.sealMoney))));
+          if (isNum(lb.maxSealMoney)) parts.push(kv('峰值封单额', esc(money(lb.maxSealMoney))));
+        } else if (lb.status === 'limitBreak') {
+          parts.push(kv('状态', '炸板'));
+          if (lb.openTimes !== null && lb.openTimes !== undefined) parts.push(kv('开板次数', `${esc(lb.openTimes)} 次`));
+          if (lb.firstSealTime) parts.push(kv('首封 / 末封', `${esc(lb.firstSealTime)}${lb.lastSealTime ? ' / ' + esc(lb.lastSealTime) : ''}`));
+        } else if (lb.status === 'limitDown') {
+          parts.push(kv('状态', '跌停', 'down'));
+          if (lb.firstSealTime) parts.push(kv('首次 / 最后跌停', `${esc(lb.firstSealTime)}${lb.lastSealTime ? ' / ' + esc(lb.lastSealTime) : ''}`));
+        }
+        if (isNum(lb.turnoverRatioPct)) parts.push(kv('换手率（池口径）', `${esc(fmt(lb.turnoverRatioPct, 2))}%`));
+        if (lb.limitUpReason) limitTags.push(`<span class="tag reason">涨停原因：${esc(lb.limitUpReason)}</span>`);
+      }
+      const reason = s.limitReason ? `<div class="detail-tags"><span class="tag reason">题材/涨跌停原因：${esc(s.limitReason)}</span></div>` : '';
       const seats = (s.seats || []).map((n) => `<span class="tag">席位：${esc(n)}</span>`).join('');
       const concepts = (s.concepts || []).map((n) => `<span class="tag">${esc(n)}</span>`).join('');
-      bodyEl.innerHTML = `<div class="detail-grid">${parts.join('')}</div>${reason}${seats ? `<div class="detail-tags">${seats}</div>` : ''}${concepts ? `<div class="detail-tags">${concepts}</div>` : ''}`;
+      bodyEl.innerHTML = `<div class="detail-grid">${parts.join('')}</div>${limitTags.length ? `<div class="detail-tags">${limitTags.join('')}</div>` : ''}${reason}${seats ? `<div class="detail-tags">${seats}</div>` : ''}${concepts ? `<div class="detail-tags">${concepts}</div>` : ''}`;
       return;
     }
 
@@ -601,9 +1027,16 @@
         state.selectedSeat = null;
         return renderDetail();
       }
+      const view = seatView(seat);
       titleEl.textContent = `席位关联记录 · ${seat.name}`;
-      subEl.textContent = `关联 ${seat.stockCount} 只 · 聚合净买入 ${money(seat.buying)}`;
-      const rows = (seat.rows || []).map((r) => {
+      subEl.textContent = `关联 ${view.count} 只 · 聚合净买入 ${money(view.buying)}${state.exBond ? '（已排除可转债）' : ''}`;
+      const conceptCounts = new Map();
+      view.rows.forEach((r) => (r.concepts || []).forEach((c) => conceptCounts.set(c, (conceptCounts.get(c) || 0) + 1)));
+      const topConcepts = [...conceptCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const conceptHtml = topConcepts.length
+        ? `<div class="detail-tags"><span class="tag">概念聚集</span>${topConcepts.map(([name, cnt]) => `<span class="tag reason">${esc(name)} ×${cnt}</span>`).join('')}</div>`
+        : '';
+      const rows = view.rows.map((r) => {
         const key = stockKey(r);
         const val = isNum(r.hotMoneyItemNetValue) ? signedMoney(r.hotMoneyItemNetValue) : '—';
         return `<button type="button" class="detail-row" data-key="${esc(key)}">
@@ -611,7 +1044,7 @@
           <span class="val ${tone(r.hotMoneyItemNetValue)}">${esc(val)}</span>
         </button>`;
       }).join('');
-      bodyEl.innerHTML = `<div class="detail-rows">${rows || '<div class="detail-empty">该席位暂无关联记录</div>'}</div>`;
+      bodyEl.innerHTML = `${conceptHtml}<div class="detail-rows">${rows || '<div class="detail-empty">该席位暂无关联记录</div>'}</div>`;
       return;
     }
 
@@ -643,10 +1076,17 @@
       return;
     }
     renderHeader();
+    renderViewBanner();
+    renderRecap();
+    renderDateBar();
     renderMetrics();
+    renderMood();
+    renderHistory();
     renderFlow();
     renderSeats();
     renderDetail();
+    const exBtn = $('exBondBtn');
+    if (exBtn) exBtn.setAttribute('aria-pressed', String(state.exBond));
   }
 
   // 事件绑定
@@ -689,6 +1129,25 @@
   $('detailBody').addEventListener('click', (e) => {
     const el = e.target.closest('[data-key]');
     if (el) selectStock(el.dataset.key);
+  });
+  $('dateBar').addEventListener('click', (e) => {
+    const el = e.target.closest('[data-date]');
+    if (el) selectDate(el.dataset.date);
+  });
+  $('searchInput').addEventListener('input', (e) => {
+    state.search = e.target.value || '';
+    state.expanded = false;
+    renderFlow();
+  });
+  $('gameFilter').addEventListener('change', (e) => {
+    state.gameFilter = e.target.value || 'all';
+    state.expanded = false;
+    renderFlow();
+  });
+  $('exBondBtn').addEventListener('click', () => {
+    state.exBond = !state.exBond;
+    state.expanded = false;
+    renderAll();
   });
   $('refreshBtn').addEventListener('click', load);
   document.addEventListener('visibilitychange', () => {

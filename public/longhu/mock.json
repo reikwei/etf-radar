@@ -1,10 +1,30 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T18:04:26+08:00",
+  "generatedAt": "2026-12-20T18:29:40+08:00",
   "tradeDate": "2026-12-18",
   "isMock": true,
   "source": "mock-generator",
   "notes": "演示数据：由 scripts/gen_longhu_mock.py 生成，非真实龙虎榜。",
+  "sentiment": {
+    "sealRate": 0.9,
+    "limitUpCount": 18,
+    "touchedCount": 20,
+    "openCount": 2,
+    "limitUpPoolCount": 18,
+    "breakCount": 2,
+    "downCount": 2,
+    "pageBoards": [],
+    "exactBoards": [
+      {
+        "boardNum": 3,
+        "stockCount": 3
+      },
+      {
+        "boardNum": 2,
+        "stockCount": 1
+      }
+    ]
+  },
   "summary": {
     "stockCount": 73,
     "totalNet": 3613649586.15,
@@ -12,6 +32,22 @@
     "totalSell": 17281694460.38,
     "orgNet": 760363861.43,
     "hotMoneyNet": 1565078011.22,
+    "seatCount": 15,
+    "orgStockCount": 46,
+    "hotStockCount": 54,
+    "activeSeat": {
+      "name": "示例游资01",
+      "buying": 113977564.87,
+      "stockCount": 8
+    }
+  },
+  "summaryExBond": {
+    "stockCount": 72,
+    "totalNet": 3614152526.15,
+    "totalBuy": 19752037006.55,
+    "totalSell": 16137884480.38,
+    "orgNet": 760363861.43,
+    "hotMoneyNet": 1565431621.22,
     "seatCount": 15,
     "orgStockCount": 46,
     "hotStockCount": 53,
@@ -30,6 +66,7 @@
           "thscode": "600001.SH",
           "ticker": "600001",
           "name": "示例电子01",
+          "isBond": false,
           "change": -0.05,
           "netValue": 258000000.0,
           "netRate": 0.25060165,
@@ -50,12 +87,18 @@
           "concepts": [
             "预制菜",
             "低空经济"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_sell",
+            "label": "机构游资共振卖出"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600008.SH",
           "ticker": "600008",
           "name": "示例机械08",
+          "isBond": false,
           "change": -0.05,
           "netValue": 232615024.52,
           "netRate": 0.25669366,
@@ -75,12 +118,15 @@
           "limitReason": null,
           "concepts": [
             "芯片概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600004.SH",
           "ticker": "600004",
           "name": "示例医药04",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 208337093.37,
           "netRate": 0.26070442,
@@ -102,12 +148,33 @@
             "人工智能",
             "预制菜",
             "数据中心"
-          ]
+          ],
+          "gameTag": {
+            "key": "org_buy_hot_sell",
+            "label": "机构买·游资砸"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:11",
+            "openTimes": 1,
+            "sealMoney": 160869859.93,
+            "maxSealMoney": 298433358.14,
+            "continueDayText": "3连板",
+            "continueDayCnt": 3,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:11",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300003.SZ",
           "ticker": "300003",
           "name": "示例智能03",
+          "isBond": false,
           "change": -0.02,
           "netValue": 207789175.88,
           "netRate": 0.21589239,
@@ -127,12 +194,18 @@
           "limitReason": null,
           "concepts": [
             "预制菜"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600002.SH",
           "ticker": "600002",
           "name": "示例材料02",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 158364164.18,
           "netRate": 0.15447068,
@@ -153,12 +226,30 @@
           "concepts": [
             "预制菜",
             "存储芯片"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "10:10",
+            "openTimes": null,
+            "sealMoney": 281571288.48,
+            "maxSealMoney": 469350116.64,
+            "continueDayText": "2连板",
+            "continueDayCnt": 2,
+            "limitUpReason": "低空经济+飞行汽车",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "10:10",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600010.SH",
           "ticker": "600010",
           "name": "示例科技10",
+          "isBond": false,
           "change": 0.2,
           "netValue": 152336671.56,
           "netRate": 0.13892751,
@@ -178,12 +269,30 @@
           "limitReason": null,
           "concepts": [
             "光伏概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:15",
+            "openTimes": null,
+            "sealMoney": 308726572.34,
+            "maxSealMoney": 616013983.69,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:15",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300009.SZ",
           "ticker": "300009",
           "name": "示例化工09",
+          "isBond": false,
           "change": 0.1001,
           "netValue": 147898001.95,
           "netRate": 0.23022741,
@@ -205,12 +314,33 @@
             "预制菜",
             "锂电池",
             "先进封装"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:14",
+            "openTimes": 1,
+            "sealMoney": 391308152.91,
+            "maxSealMoney": 774128830.33,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "低空经济+飞行汽车",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:14",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300012.SZ",
           "ticker": "300012",
           "name": "示例材料12",
+          "isBond": false,
           "change": 0.05,
           "netValue": 124051676.3,
           "netRate": 0.1388434,
@@ -232,12 +362,33 @@
             "光伏概念",
             "机器人概念",
             "先进封装"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_sell",
+            "label": "机构游资共振卖出"
+          },
+          "limitBoard": {
+            "status": "limitBreak",
+            "limitUpTime": null,
+            "openTimes": 1,
+            "sealMoney": null,
+            "maxSealMoney": null,
+            "continueDayText": null,
+            "continueDayCnt": null,
+            "limitUpReason": null,
+            "isSt": null,
+            "isNew": null,
+            "turnoverRatioPct": 9.8192,
+            "turnover": 893464676.83,
+            "firstSealTime": "09:48",
+            "lastSealTime": "14:12"
+          }
         },
         {
           "thscode": "300063.SZ",
           "ticker": "300063",
           "name": "示例智能63",
+          "isBond": false,
           "change": -0.05,
           "netValue": 82138582.89,
           "netRate": 0.12950498,
@@ -257,12 +408,18 @@
           "limitReason": "国企改革+资产注入",
           "concepts": [
             "国企改革"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600031.SH",
           "ticker": "600031",
           "name": "示例电子31",
+          "isBond": false,
           "change": 0.03,
           "netValue": 82095701.5,
           "netRate": 0.11360838,
@@ -282,12 +439,18 @@
           "limitReason": null,
           "concepts": [
             "猴痘概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "hot_buy_org_sell",
+            "label": "游资接·机构砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600043.SH",
           "ticker": "600043",
           "name": "示例智能43",
+          "isBond": false,
           "change": 0.2,
           "netValue": 81750325.01,
           "netRate": 0.11229523,
@@ -308,12 +471,15 @@
           "concepts": [
             "国企改革",
             "先进封装"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600056.SH",
           "ticker": "600056",
           "name": "示例环保56",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 80172383.13,
           "netRate": 0.09643294,
@@ -334,12 +500,15 @@
           "concepts": [
             "低空经济",
             "预制菜"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600005.SH",
           "ticker": "600005",
           "name": "示例能源05",
+          "isBond": false,
           "change": 0.15,
           "netValue": 80114298.52,
           "netRate": 0.11352971,
@@ -361,12 +530,30 @@
             "存储芯片",
             "光伏概念",
             "芯片概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:12",
+            "openTimes": 1,
+            "sealMoney": 41253369.53,
+            "maxSealMoney": 54335729.22,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:12",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300048.SZ",
           "ticker": "300048",
           "name": "示例机械48",
+          "isBond": false,
           "change": -0.02,
           "netValue": 78452041.69,
           "netRate": 0.16362508,
@@ -388,12 +575,15 @@
             "预制菜",
             "芯片概念",
             "机器人概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600067.SH",
           "ticker": "600067",
           "name": "示例传媒67",
+          "isBond": false,
           "change": -0.05,
           "netValue": 73223076.94,
           "netRate": 0.12797645,
@@ -413,12 +603,18 @@
           "limitReason": null,
           "concepts": [
             "光伏概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "hot_buy_org_sell",
+            "label": "游资接·机构砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "300015.SZ",
           "ticker": "300015",
           "name": "示例能源15",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 64616451.84,
           "netRate": 0.12885035,
@@ -438,12 +634,33 @@
           "limitReason": null,
           "concepts": [
             "低空经济"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "10:19",
+            "openTimes": 0,
+            "sealMoney": 282618718.7,
+            "maxSealMoney": 690021485.93,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "国企改革+资产注入",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "10:19",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300057.SZ",
           "ticker": "300057",
           "name": "示例传媒57",
+          "isBond": false,
           "change": -0.02,
           "netValue": 63630275.45,
           "netRate": 0.20377104,
@@ -463,12 +680,18 @@
           "limitReason": "光伏概念+储能",
           "concepts": [
             "光伏概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600049.SH",
           "ticker": "600049",
           "name": "示例化工49",
+          "isBond": false,
           "change": -0.02,
           "netValue": 62338296.82,
           "netRate": 0.08527865,
@@ -489,12 +712,15 @@
           "concepts": [
             "锂电池",
             "国企改革"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600025.SH",
           "ticker": "600025",
           "name": "示例能源25",
+          "isBond": false,
           "change": -0.05,
           "netValue": 61901244.93,
           "netRate": 0.14826742,
@@ -515,12 +741,15 @@
           "concepts": [
             "先进封装",
             "人工智能"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600037.SH",
           "ticker": "600037",
           "name": "示例传媒37",
+          "isBond": false,
           "change": 0.1001,
           "netValue": 61811934.97,
           "netRate": 0.21392199,
@@ -540,13 +769,19 @@
           "limitReason": null,
           "concepts": [
             "预制菜"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600071.SH",
           "ticker": "600071",
           "name": "示例电子71",
-          "change": 0.03,
+          "isBond": false,
+          "change": -0.0998,
           "netValue": 61801880.64,
           "netRate": 0.16234725,
           "buyValue": 221239490.18,
@@ -567,12 +802,33 @@
             "预制菜",
             "芯片概念",
             "低空经济"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitDown",
+            "limitUpTime": null,
+            "openTimes": null,
+            "sealMoney": null,
+            "maxSealMoney": null,
+            "continueDayText": null,
+            "continueDayCnt": null,
+            "limitUpReason": null,
+            "isSt": null,
+            "isNew": null,
+            "turnoverRatioPct": 6.4667,
+            "turnover": null,
+            "firstSealTime": "09:52",
+            "lastSealTime": "10:05"
+          }
         },
         {
           "thscode": "300042.SZ",
           "ticker": "300042",
           "name": "示例材料42",
+          "isBond": false,
           "change": 0.03,
           "netValue": 61370331.07,
           "netRate": 0.09587315,
@@ -593,12 +849,18 @@
           "concepts": [
             "光伏概念",
             "人工智能"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600052.SH",
           "ticker": "600052",
           "name": "示例材料52",
+          "isBond": false,
           "change": 0.2,
           "netValue": 59692400.68,
           "netRate": 0.08740421,
@@ -620,12 +882,15 @@
             "数据中心",
             "机器人概念",
             "低空经济"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600035.SH",
           "ticker": "600035",
           "name": "示例能源35",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 57139293.62,
           "netRate": 0.10634764,
@@ -645,12 +910,18 @@
           "limitReason": null,
           "concepts": [
             "国企改革"
-          ]
+          ],
+          "gameTag": {
+            "key": "hot_buy_org_sell",
+            "label": "游资接·机构砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600059.SH",
           "ticker": "600059",
           "name": "示例化工59",
+          "isBond": false,
           "change": 0.03,
           "netValue": 55394357.04,
           "netRate": 0.07568021,
@@ -671,12 +942,18 @@
           "concepts": [
             "数据中心",
             "先进封装"
-          ]
+          ],
+          "gameTag": {
+            "key": "org_buy_hot_sell",
+            "label": "机构买·游资砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600028.SH",
           "ticker": "600028",
           "name": "示例机械28",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 54171641.3,
           "netRate": 0.11079434,
@@ -697,12 +974,33 @@
           "concepts": [
             "低空经济",
             "芯片概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "10:25",
+            "openTimes": 1,
+            "sealMoney": 29909511.11,
+            "maxSealMoney": 38461594.18,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "国企改革+资产注入",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "10:25",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600070.SH",
           "ticker": "600070",
           "name": "示例科技70",
+          "isBond": false,
           "change": 0.1001,
           "netValue": 53829070.02,
           "netRate": 0.15682688,
@@ -724,12 +1022,18 @@
             "国企改革",
             "存储芯片",
             "数据中心"
-          ]
+          ],
+          "gameTag": {
+            "key": "org_buy_hot_sell",
+            "label": "机构买·游资砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600061.SH",
           "ticker": "600061",
           "name": "示例电子61",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 51380782.33,
           "netRate": 0.13246673,
@@ -750,12 +1054,15 @@
           "concepts": [
             "猴痘概念",
             "数据中心"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300024.SZ",
           "ticker": "300024",
           "name": "示例医药24",
+          "isBond": false,
           "change": 0.03,
           "netValue": 51305678.25,
           "netRate": 0.07546947,
@@ -776,12 +1083,15 @@
           "concepts": [
             "光伏概念",
             "存储芯片"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300018.SZ",
           "ticker": "300018",
           "name": "示例机械18",
+          "isBond": false,
           "change": 0.2,
           "netValue": 51298926.06,
           "netRate": 0.09131211,
@@ -803,12 +1113,30 @@
             "人工智能",
             "猴痘概念",
             "芯片概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "10:22",
+            "openTimes": 0,
+            "sealMoney": 27177168.52,
+            "maxSealMoney": 48615272.66,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "芯片概念+先进封装",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "10:22",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300060.SZ",
           "ticker": "300060",
           "name": "示例科技60",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 50910828.01,
           "netRate": 0.11764724,
@@ -830,12 +1158,18 @@
             "数据中心",
             "国企改革",
             "猴痘概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600046.SH",
           "ticker": "600046",
           "name": "示例环保46",
+          "isBond": false,
           "change": 0.05,
           "netValue": 49562128.29,
           "netRate": 0.12905009,
@@ -855,12 +1189,15 @@
           "limitReason": "机器人概念+减速器",
           "concepts": [
             "锂电池"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600065.SH",
           "ticker": "600065",
           "name": "示例能源65",
+          "isBond": false,
           "change": -0.05,
           "netValue": 49194186.06,
           "netRate": 0.08269957,
@@ -880,12 +1217,18 @@
           "limitReason": null,
           "concepts": [
             "先进封装"
-          ]
+          ],
+          "gameTag": {
+            "key": "org_buy_hot_sell",
+            "label": "机构买·游资砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "300069.SZ",
           "ticker": "300069",
           "name": "示例化工69",
+          "isBond": false,
           "change": 0.1001,
           "netValue": 47510406.33,
           "netRate": 0.09263249,
@@ -906,12 +1249,15 @@
           "concepts": [
             "机器人概念",
             "数据中心"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300027.SZ",
           "ticker": "300027",
           "name": "示例传媒27",
+          "isBond": false,
           "change": -0.05,
           "netValue": 44276687.51,
           "netRate": 0.10020678,
@@ -931,12 +1277,15 @@
           "limitReason": null,
           "concepts": [
             "预制菜"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600017.SH",
           "ticker": "600017",
           "name": "示例传媒17",
+          "isBond": false,
           "change": 0.1001,
           "netValue": 43692400.83,
           "netRate": 0.20015119,
@@ -956,12 +1305,30 @@
           "limitReason": null,
           "concepts": [
             "低空经济"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:21",
+            "openTimes": 0,
+            "sealMoney": 301298841.36,
+            "maxSealMoney": 554502779.56,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "光伏概念+储能",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:21",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300039.SZ",
           "ticker": "300039",
           "name": "示例化工39",
+          "isBond": false,
           "change": 0.2,
           "netValue": 42967288.69,
           "netRate": 0.12921945,
@@ -983,12 +1350,18 @@
             "存储芯片",
             "芯片概念",
             "国企改革"
-          ]
+          ],
+          "gameTag": {
+            "key": "hot_buy_org_sell",
+            "label": "游资接·机构砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "300030.SZ",
           "ticker": "300030",
           "name": "示例科技30",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 41594643.26,
           "netRate": 0.08119805,
@@ -1008,12 +1381,30 @@
           "limitReason": null,
           "concepts": [
             "数据中心"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:27",
+            "openTimes": 0,
+            "sealMoney": 58353189.37,
+            "maxSealMoney": 98398257.29,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "光伏概念+储能",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:27",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600041.SH",
           "ticker": "600041",
           "name": "示例电子41",
+          "isBond": false,
           "change": 0.08,
           "netValue": 40566880.57,
           "netRate": 0.06187491,
@@ -1035,12 +1426,15 @@
             "先进封装",
             "低空经济",
             "锂电池"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300033.SZ",
           "ticker": "300033",
           "name": "示例智能33",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 38552554.06,
           "netRate": 0.07842759,
@@ -1062,12 +1456,15 @@
             "国企改革",
             "光伏概念",
             "猴痘概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300051.SZ",
           "ticker": "300051",
           "name": "示例电子51",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 37481828.68,
           "netRate": 0.10124858,
@@ -1087,12 +1484,15 @@
           "limitReason": null,
           "concepts": [
             "数据中心"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600013.SH",
           "ticker": "600013",
           "name": "示例智能13",
+          "isBond": false,
           "change": 0.1001,
           "netValue": 34682392.88,
           "netRate": 0.12082869,
@@ -1113,12 +1513,30 @@
           "concepts": [
             "猴痘概念",
             "光伏概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:17",
+            "openTimes": 0,
+            "sealMoney": 444490848.28,
+            "maxSealMoney": 475851310.26,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:17",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600055.SH",
           "ticker": "600055",
           "name": "示例能源55",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 32073869.94,
           "netRate": 0.06233906,
@@ -1138,12 +1556,18 @@
           "limitReason": null,
           "concepts": [
             "光伏概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600007.SH",
           "ticker": "600007",
           "name": "示例传媒07",
+          "isBond": false,
           "change": -0.02,
           "netValue": 31876528.66,
           "netRate": 0.07588589,
@@ -1165,13 +1589,16 @@
             "人工智能",
             "锂电池",
             "机器人概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300072.SZ",
           "ticker": "300072",
           "name": "示例材料72",
-          "change": 0.1005,
+          "isBond": false,
+          "change": -0.0504,
           "netValue": 29829329.92,
           "netRate": 0.05512634,
           "buyValue": 285468886.94,
@@ -1191,12 +1618,30 @@
           "concepts": [
             "芯片概念",
             "数据中心"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitDown",
+            "limitUpTime": null,
+            "openTimes": null,
+            "sealMoney": null,
+            "maxSealMoney": null,
+            "continueDayText": null,
+            "continueDayCnt": null,
+            "limitUpReason": null,
+            "isSt": null,
+            "isNew": null,
+            "turnoverRatioPct": 3.199,
+            "turnover": null,
+            "firstSealTime": "13:41",
+            "lastSealTime": "14:55"
+          }
         },
         {
           "thscode": "300066.SZ",
           "ticker": "300066",
           "name": "示例环保66",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 28568025.54,
           "netRate": 0.10324195,
@@ -1217,12 +1662,15 @@
           "concepts": [
             "存储芯片",
             "人工智能"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600014.SH",
           "ticker": "600014",
           "name": "示例医药14",
+          "isBond": false,
           "change": 0.15,
           "netValue": 27311571.24,
           "netRate": 0.05894987,
@@ -1244,12 +1692,33 @@
             "国企改革",
             "芯片概念",
             "锂电池"
-          ]
+          ],
+          "gameTag": {
+            "key": "hot_buy_org_sell",
+            "label": "游资接·机构砸"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:18",
+            "openTimes": null,
+            "sealMoney": 368910141.35,
+            "maxSealMoney": 710829133.61,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "芯片概念+先进封装",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:18",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300045.SZ",
           "ticker": "300045",
           "name": "示例能源45",
+          "isBond": false,
           "change": 0.15,
           "netValue": 26784798.85,
           "netRate": 0.09122738,
@@ -1271,12 +1740,15 @@
             "锂电池",
             "先进封装",
             "猴痘概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600062.SH",
           "ticker": "600062",
           "name": "示例材料62",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 25951408.21,
           "netRate": 0.06453723,
@@ -1298,12 +1770,15 @@
             "猴痘概念",
             "光伏概念",
             "人工智能"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600064.SH",
           "ticker": "600064",
           "name": "示例医药64",
+          "isBond": false,
           "change": 0.15,
           "netValue": 25745368.25,
           "netRate": 0.07821101,
@@ -1325,12 +1800,15 @@
             "先进封装",
             "光伏概念",
             "猴痘概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300021.SZ",
           "ticker": "300021",
           "name": "示例电子21",
+          "isBond": false,
           "change": -0.02,
           "netValue": 25226533.88,
           "netRate": 0.09002492,
@@ -1352,12 +1830,18 @@
             "先进封装",
             "国企改革",
             "人工智能"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_sell",
+            "label": "机构游资共振卖出"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600023.SH",
           "ticker": "600023",
           "name": "示例智能23",
+          "isBond": false,
           "change": 0.1001,
           "netValue": 23391627.02,
           "netRate": 0.07021461,
@@ -1377,12 +1861,33 @@
           "limitReason": null,
           "concepts": [
             "先进封装"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:24",
+            "openTimes": 0,
+            "sealMoney": 161571069.96,
+            "maxSealMoney": 258280934.52,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "光伏概念+储能",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:24",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600053.SH",
           "ticker": "600053",
           "name": "示例智能53",
+          "isBond": false,
           "change": -0.02,
           "netValue": 17568814.14,
           "netRate": 0.03836207,
@@ -1403,12 +1908,15 @@
           "concepts": [
             "光伏概念",
             "机器人概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600016.SH",
           "ticker": "600016",
           "name": "示例环保16",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 10798736.48,
           "netRate": 0.02904825,
@@ -1428,12 +1936,33 @@
           "limitReason": null,
           "concepts": [
             "光伏概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:20",
+            "openTimes": 0,
+            "sealMoney": 166666923.2,
+            "maxSealMoney": 306071394.84,
+            "continueDayText": "3连板",
+            "continueDayCnt": 3,
+            "limitUpReason": "芯片概念+先进封装",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:20",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600034.SH",
           "ticker": "600034",
           "name": "示例医药34",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 9217011.9,
           "netRate": 0.04264171,
@@ -1454,12 +1983,15 @@
           "concepts": [
             "人工智能",
             "猴痘概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600032.SH",
           "ticker": "600032",
           "name": "示例材料32",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 7156470.16,
           "netRate": 0.02290303,
@@ -1480,12 +2012,15 @@
           "concepts": [
             "预制菜",
             "国企改革"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300036.SZ",
           "ticker": "300036",
           "name": "示例环保36",
+          "isBond": false,
           "change": 0.15,
           "netValue": 6957380.91,
           "netRate": 0.02759994,
@@ -1505,12 +2040,15 @@
           "limitReason": null,
           "concepts": [
             "芯片概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600019.SH",
           "ticker": "600019",
           "name": "示例化工19",
+          "isBond": false,
           "change": -0.05,
           "netValue": 6727782.38,
           "netRate": 0.01564576,
@@ -1532,12 +2070,15 @@
             "存储芯片",
             "机器人概念",
             "光伏概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600044.SH",
           "ticker": "600044",
           "name": "示例医药44",
+          "isBond": false,
           "change": -0.02,
           "netValue": 3936718.48,
           "netRate": 0.01588337,
@@ -1557,12 +2098,18 @@
           "limitReason": null,
           "concepts": [
             "存储芯片"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_sell",
+            "label": "机构游资共振卖出"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600058.SH",
           "ticker": "600058",
           "name": "示例机械58",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 1700781.28,
           "netRate": 0.01027362,
@@ -1584,12 +2131,18 @@
             "机器人概念",
             "预制菜",
             "人工智能"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600029.SH",
           "ticker": "600029",
           "name": "示例化工29",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 1692515.59,
           "netRate": 0.00360279,
@@ -1609,12 +2162,33 @@
           "limitReason": "国企改革+资产注入",
           "concepts": [
             "猴痘概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:26",
+            "openTimes": 0,
+            "sealMoney": 81341853.29,
+            "maxSealMoney": 194099628.23,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:26",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": null,
           "ticker": "113712",
           "name": "示例转债",
+          "isBond": true,
           "change": 0.158056,
           "netValue": -502940.0,
           "netRate": -6.174e-05,
@@ -1632,12 +2206,15 @@
           "hotRank": 800,
           "rangeDays": 1,
           "limitReason": null,
-          "concepts": []
+          "concepts": [],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600068.SH",
           "ticker": "600068",
           "name": "示例机械68",
+          "isBond": false,
           "change": 0.0998,
           "netValue": -4480037.12,
           "netRate": -0.02495046,
@@ -1659,12 +2236,18 @@
             "机器人概念",
             "预制菜",
             "芯片概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600047.SH",
           "ticker": "600047",
           "name": "示例传媒47",
+          "isBond": false,
           "change": 0.08,
           "netValue": -4905831.08,
           "netRate": -0.01828714,
@@ -1684,12 +2267,15 @@
           "limitReason": "国企改革+资产注入",
           "concepts": [
             "先进封装"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600050.SH",
           "ticker": "600050",
           "name": "示例科技50",
+          "isBond": false,
           "change": 0.05,
           "netValue": -6397020.33,
           "netRate": -0.01484257,
@@ -1710,12 +2296,15 @@
           "concepts": [
             "猴痘概念",
             "机器人概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600020.SH",
           "ticker": "600020",
           "name": "示例科技20",
+          "isBond": false,
           "change": 0.15,
           "netValue": -7319241.14,
           "netRate": -0.01813272,
@@ -1737,12 +2326,30 @@
             "预制菜",
             "国企改革",
             "机器人概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:23",
+            "openTimes": 1,
+            "sealMoney": 329335220.38,
+            "maxSealMoney": 426336211.72,
+            "continueDayText": "3连板",
+            "continueDayCnt": 3,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:23",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300054.SZ",
           "ticker": "300054",
           "name": "示例医药54",
+          "isBond": false,
           "change": 0.03,
           "netValue": -8833535.3,
           "netRate": -0.01753374,
@@ -1762,12 +2369,18 @@
           "limitReason": "芯片概念+先进封装",
           "concepts": [
             "猴痘概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600026.SH",
           "ticker": "600026",
           "name": "示例环保26",
+          "isBond": false,
           "change": 0.05,
           "netValue": -13279365.12,
           "netRate": -0.02554526,
@@ -1787,12 +2400,18 @@
           "limitReason": "机器人概念+减速器",
           "concepts": [
             "人工智能"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600022.SH",
           "ticker": "600022",
           "name": "示例材料22",
+          "isBond": false,
           "change": 0.03,
           "netValue": -15030061.83,
           "netRate": -0.05270695,
@@ -1814,12 +2433,33 @@
             "低空经济",
             "芯片概念",
             "存储芯片"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitBreak",
+            "limitUpTime": null,
+            "openTimes": 2,
+            "sealMoney": null,
+            "maxSealMoney": null,
+            "continueDayText": null,
+            "continueDayCnt": null,
+            "limitUpReason": null,
+            "isSt": null,
+            "isNew": null,
+            "turnoverRatioPct": 5.1782,
+            "turnover": 285162781.36,
+            "firstSealTime": "09:48",
+            "lastSealTime": "14:12"
+          }
         },
         {
           "thscode": "600038.SH",
           "ticker": "600038",
           "name": "示例机械38",
+          "isBond": false,
           "change": 0.2,
           "netValue": -19225561.4,
           "netRate": -0.04118227,
@@ -1840,12 +2480,15 @@
           "concepts": [
             "数据中心",
             "芯片概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600011.SH",
           "ticker": "600011",
           "name": "示例电子11",
+          "isBond": false,
           "change": 0.15,
           "netValue": -19568780.49,
           "netRate": -0.0596956,
@@ -1867,12 +2510,30 @@
             "芯片概念",
             "低空经济",
             "人工智能"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "10:16",
+            "openTimes": null,
+            "sealMoney": 452589041.33,
+            "maxSealMoney": 766406272.62,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "10:16",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600040.SH",
           "ticker": "600040",
           "name": "示例科技40",
+          "isBond": false,
           "change": 0.2,
           "netValue": -20732916.46,
           "netRate": -0.0842938,
@@ -1892,12 +2553,18 @@
           "limitReason": "芯片概念+先进封装",
           "concepts": [
             "芯片概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "300006.SZ",
           "ticker": "300006",
           "name": "示例环保06",
+          "isBond": false,
           "change": 0.1005,
           "netValue": -48603404.04,
           "netRate": -0.09130663,
@@ -1917,7 +2584,24 @@
           "limitReason": null,
           "concepts": [
             "人工智能"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "10:13",
+            "openTimes": null,
+            "sealMoney": 334549816.13,
+            "maxSealMoney": 424929101.83,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "10:13",
+            "lastSealTime": null
+          }
         }
       ]
     },
@@ -1929,6 +2613,7 @@
           "thscode": "600016.SH",
           "ticker": "600016",
           "name": "示例环保16",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 10798736.48,
           "netRate": 0.02904825,
@@ -1948,12 +2633,33 @@
           "limitReason": null,
           "concepts": [
             "光伏概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:20",
+            "openTimes": 0,
+            "sealMoney": 166666923.2,
+            "maxSealMoney": 306071394.84,
+            "continueDayText": "3连板",
+            "continueDayCnt": 3,
+            "limitUpReason": "芯片概念+先进封装",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:20",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600059.SH",
           "ticker": "600059",
           "name": "示例化工59",
+          "isBond": false,
           "change": 0.03,
           "netValue": 55394357.04,
           "netRate": 0.07568021,
@@ -1974,12 +2680,18 @@
           "concepts": [
             "数据中心",
             "先进封装"
-          ]
+          ],
+          "gameTag": {
+            "key": "org_buy_hot_sell",
+            "label": "机构买·游资砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600022.SH",
           "ticker": "600022",
           "name": "示例材料22",
+          "isBond": false,
           "change": 0.03,
           "netValue": -15030061.83,
           "netRate": -0.05270695,
@@ -2001,12 +2713,33 @@
             "低空经济",
             "芯片概念",
             "存储芯片"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitBreak",
+            "limitUpTime": null,
+            "openTimes": 2,
+            "sealMoney": null,
+            "maxSealMoney": null,
+            "continueDayText": null,
+            "continueDayCnt": null,
+            "limitUpReason": null,
+            "isSt": null,
+            "isNew": null,
+            "turnoverRatioPct": 5.1782,
+            "turnover": 285162781.36,
+            "firstSealTime": "09:48",
+            "lastSealTime": "14:12"
+          }
         },
         {
           "thscode": "300003.SZ",
           "ticker": "300003",
           "name": "示例智能03",
+          "isBond": false,
           "change": -0.02,
           "netValue": 207789175.88,
           "netRate": 0.21589239,
@@ -2026,12 +2759,18 @@
           "limitReason": null,
           "concepts": [
             "预制菜"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600028.SH",
           "ticker": "600028",
           "name": "示例机械28",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 54171641.3,
           "netRate": 0.11079434,
@@ -2052,12 +2791,33 @@
           "concepts": [
             "低空经济",
             "芯片概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "10:25",
+            "openTimes": 1,
+            "sealMoney": 29909511.11,
+            "maxSealMoney": 38461594.18,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "国企改革+资产注入",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "10:25",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300060.SZ",
           "ticker": "300060",
           "name": "示例科技60",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 50910828.01,
           "netRate": 0.11764724,
@@ -2079,12 +2839,18 @@
             "数据中心",
             "国企改革",
             "猴痘概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600037.SH",
           "ticker": "600037",
           "name": "示例传媒37",
+          "isBond": false,
           "change": 0.1001,
           "netValue": 61811934.97,
           "netRate": 0.21392199,
@@ -2104,13 +2870,19 @@
           "limitReason": null,
           "concepts": [
             "预制菜"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600071.SH",
           "ticker": "600071",
           "name": "示例电子71",
-          "change": 0.03,
+          "isBond": false,
+          "change": -0.0998,
           "netValue": 61801880.64,
           "netRate": 0.16234725,
           "buyValue": 221239490.18,
@@ -2131,12 +2903,33 @@
             "预制菜",
             "芯片概念",
             "低空经济"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitDown",
+            "limitUpTime": null,
+            "openTimes": null,
+            "sealMoney": null,
+            "maxSealMoney": null,
+            "continueDayText": null,
+            "continueDayCnt": null,
+            "limitUpReason": null,
+            "isSt": null,
+            "isNew": null,
+            "turnoverRatioPct": 6.4667,
+            "turnover": null,
+            "firstSealTime": "09:52",
+            "lastSealTime": "10:05"
+          }
         },
         {
           "thscode": "300030.SZ",
           "ticker": "300030",
           "name": "示例科技30",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 41594643.26,
           "netRate": 0.08119805,
@@ -2156,12 +2949,30 @@
           "limitReason": null,
           "concepts": [
             "数据中心"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:27",
+            "openTimes": 0,
+            "sealMoney": 58353189.37,
+            "maxSealMoney": 98398257.29,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "光伏概念+储能",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:27",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600065.SH",
           "ticker": "600065",
           "name": "示例能源65",
+          "isBond": false,
           "change": -0.05,
           "netValue": 49194186.06,
           "netRate": 0.08269957,
@@ -2181,12 +2992,18 @@
           "limitReason": null,
           "concepts": [
             "先进封装"
-          ]
+          ],
+          "gameTag": {
+            "key": "org_buy_hot_sell",
+            "label": "机构买·游资砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600026.SH",
           "ticker": "600026",
           "name": "示例环保26",
+          "isBond": false,
           "change": 0.05,
           "netValue": -13279365.12,
           "netRate": -0.02554526,
@@ -2206,12 +3023,18 @@
           "limitReason": "机器人概念+减速器",
           "concepts": [
             "人工智能"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "300051.SZ",
           "ticker": "300051",
           "name": "示例电子51",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 37481828.68,
           "netRate": 0.10124858,
@@ -2231,12 +3054,15 @@
           "limitReason": null,
           "concepts": [
             "数据中心"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600068.SH",
           "ticker": "600068",
           "name": "示例机械68",
+          "isBond": false,
           "change": 0.0998,
           "netValue": -4480037.12,
           "netRate": -0.02495046,
@@ -2258,12 +3084,18 @@
             "机器人概念",
             "预制菜",
             "芯片概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "300054.SZ",
           "ticker": "300054",
           "name": "示例医药54",
+          "isBond": false,
           "change": 0.03,
           "netValue": -8833535.3,
           "netRate": -0.01753374,
@@ -2283,12 +3115,18 @@
           "limitReason": "芯片概念+先进封装",
           "concepts": [
             "猴痘概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "300042.SZ",
           "ticker": "300042",
           "name": "示例材料42",
+          "isBond": false,
           "change": 0.03,
           "netValue": 61370331.07,
           "netRate": 0.09587315,
@@ -2309,12 +3147,18 @@
           "concepts": [
             "光伏概念",
             "人工智能"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600047.SH",
           "ticker": "600047",
           "name": "示例传媒47",
+          "isBond": false,
           "change": 0.08,
           "netValue": -4905831.08,
           "netRate": -0.01828714,
@@ -2334,12 +3178,15 @@
           "limitReason": "国企改革+资产注入",
           "concepts": [
             "先进封装"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600007.SH",
           "ticker": "600007",
           "name": "示例传媒07",
+          "isBond": false,
           "change": -0.02,
           "netValue": 31876528.66,
           "netRate": 0.07588589,
@@ -2361,12 +3208,15 @@
             "人工智能",
             "锂电池",
             "机器人概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600025.SH",
           "ticker": "600025",
           "name": "示例能源25",
+          "isBond": false,
           "change": -0.05,
           "netValue": 61901244.93,
           "netRate": 0.14826742,
@@ -2387,12 +3237,15 @@
           "concepts": [
             "先进封装",
             "人工智能"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600023.SH",
           "ticker": "600023",
           "name": "示例智能23",
+          "isBond": false,
           "change": 0.1001,
           "netValue": 23391627.02,
           "netRate": 0.07021461,
@@ -2412,12 +3265,33 @@
           "limitReason": null,
           "concepts": [
             "先进封装"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:24",
+            "openTimes": 0,
+            "sealMoney": 161571069.96,
+            "maxSealMoney": 258280934.52,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "光伏概念+储能",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:24",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600058.SH",
           "ticker": "600058",
           "name": "示例机械58",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 1700781.28,
           "netRate": 0.01027362,
@@ -2439,12 +3313,18 @@
             "机器人概念",
             "预制菜",
             "人工智能"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600040.SH",
           "ticker": "600040",
           "name": "示例科技40",
+          "isBond": false,
           "change": 0.2,
           "netValue": -20732916.46,
           "netRate": -0.0842938,
@@ -2464,12 +3344,18 @@
           "limitReason": "芯片概念+先进封装",
           "concepts": [
             "芯片概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "300015.SZ",
           "ticker": "300015",
           "name": "示例能源15",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 64616451.84,
           "netRate": 0.12885035,
@@ -2489,12 +3375,33 @@
           "limitReason": null,
           "concepts": [
             "低空经济"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "10:19",
+            "openTimes": 0,
+            "sealMoney": 282618718.7,
+            "maxSealMoney": 690021485.93,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "国企改革+资产注入",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "10:19",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600055.SH",
           "ticker": "600055",
           "name": "示例能源55",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 32073869.94,
           "netRate": 0.06233906,
@@ -2514,12 +3421,18 @@
           "limitReason": null,
           "concepts": [
             "光伏概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "300036.SZ",
           "ticker": "300036",
           "name": "示例环保36",
+          "isBond": false,
           "change": 0.15,
           "netValue": 6957380.91,
           "netRate": 0.02759994,
@@ -2539,12 +3452,15 @@
           "limitReason": null,
           "concepts": [
             "芯片概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600004.SH",
           "ticker": "600004",
           "name": "示例医药04",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 208337093.37,
           "netRate": 0.26070442,
@@ -2566,12 +3482,33 @@
             "人工智能",
             "预制菜",
             "数据中心"
-          ]
+          ],
+          "gameTag": {
+            "key": "org_buy_hot_sell",
+            "label": "机构买·游资砸"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:11",
+            "openTimes": 1,
+            "sealMoney": 160869859.93,
+            "maxSealMoney": 298433358.14,
+            "continueDayText": "3连板",
+            "continueDayCnt": 3,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:11",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600029.SH",
           "ticker": "600029",
           "name": "示例化工29",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 1692515.59,
           "netRate": 0.00360279,
@@ -2591,12 +3528,33 @@
           "limitReason": "国企改革+资产注入",
           "concepts": [
             "猴痘概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:26",
+            "openTimes": 0,
+            "sealMoney": 81341853.29,
+            "maxSealMoney": 194099628.23,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:26",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300057.SZ",
           "ticker": "300057",
           "name": "示例传媒57",
+          "isBond": false,
           "change": -0.02,
           "netValue": 63630275.45,
           "netRate": 0.20377104,
@@ -2616,12 +3574,18 @@
           "limitReason": "光伏概念+储能",
           "concepts": [
             "光伏概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600070.SH",
           "ticker": "600070",
           "name": "示例科技70",
+          "isBond": false,
           "change": 0.1001,
           "netValue": 53829070.02,
           "netRate": 0.15682688,
@@ -2643,12 +3607,18 @@
             "国企改革",
             "存储芯片",
             "数据中心"
-          ]
+          ],
+          "gameTag": {
+            "key": "org_buy_hot_sell",
+            "label": "机构买·游资砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600046.SH",
           "ticker": "600046",
           "name": "示例环保46",
+          "isBond": false,
           "change": 0.05,
           "netValue": 49562128.29,
           "netRate": 0.12905009,
@@ -2668,12 +3638,15 @@
           "limitReason": "机器人概念+减速器",
           "concepts": [
             "锂电池"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300063.SZ",
           "ticker": "300063",
           "name": "示例智能63",
+          "isBond": false,
           "change": -0.05,
           "netValue": 82138582.89,
           "netRate": 0.12950498,
@@ -2693,12 +3666,18 @@
           "limitReason": "国企改革+资产注入",
           "concepts": [
             "国企改革"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600005.SH",
           "ticker": "600005",
           "name": "示例能源05",
+          "isBond": false,
           "change": 0.15,
           "netValue": 80114298.52,
           "netRate": 0.11352971,
@@ -2720,12 +3699,30 @@
             "存储芯片",
             "光伏概念",
             "芯片概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:12",
+            "openTimes": 1,
+            "sealMoney": 41253369.53,
+            "maxSealMoney": 54335729.22,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:12",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300009.SZ",
           "ticker": "300009",
           "name": "示例化工09",
+          "isBond": false,
           "change": 0.1001,
           "netValue": 147898001.95,
           "netRate": 0.23022741,
@@ -2747,12 +3744,33 @@
             "预制菜",
             "锂电池",
             "先进封装"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:14",
+            "openTimes": 1,
+            "sealMoney": 391308152.91,
+            "maxSealMoney": 774128830.33,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "低空经济+飞行汽车",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:14",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600052.SH",
           "ticker": "600052",
           "name": "示例材料52",
+          "isBond": false,
           "change": 0.2,
           "netValue": 59692400.68,
           "netRate": 0.08740421,
@@ -2774,12 +3792,15 @@
             "数据中心",
             "机器人概念",
             "低空经济"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300021.SZ",
           "ticker": "300021",
           "name": "示例电子21",
+          "isBond": false,
           "change": -0.02,
           "netValue": 25226533.88,
           "netRate": 0.09002492,
@@ -2801,12 +3822,18 @@
             "先进封装",
             "国企改革",
             "人工智能"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_sell",
+            "label": "机构游资共振卖出"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600053.SH",
           "ticker": "600053",
           "name": "示例智能53",
+          "isBond": false,
           "change": -0.02,
           "netValue": 17568814.14,
           "netRate": 0.03836207,
@@ -2827,12 +3854,15 @@
           "concepts": [
             "光伏概念",
             "机器人概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300012.SZ",
           "ticker": "300012",
           "name": "示例材料12",
+          "isBond": false,
           "change": 0.05,
           "netValue": 124051676.3,
           "netRate": 0.1388434,
@@ -2854,12 +3884,33 @@
             "光伏概念",
             "机器人概念",
             "先进封装"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_sell",
+            "label": "机构游资共振卖出"
+          },
+          "limitBoard": {
+            "status": "limitBreak",
+            "limitUpTime": null,
+            "openTimes": 1,
+            "sealMoney": null,
+            "maxSealMoney": null,
+            "continueDayText": null,
+            "continueDayCnt": null,
+            "limitUpReason": null,
+            "isSt": null,
+            "isNew": null,
+            "turnoverRatioPct": 9.8192,
+            "turnover": 893464676.83,
+            "firstSealTime": "09:48",
+            "lastSealTime": "14:12"
+          }
         },
         {
           "thscode": "600062.SH",
           "ticker": "600062",
           "name": "示例材料62",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 25951408.21,
           "netRate": 0.06453723,
@@ -2881,13 +3932,16 @@
             "猴痘概念",
             "光伏概念",
             "人工智能"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300072.SZ",
           "ticker": "300072",
           "name": "示例材料72",
-          "change": 0.1005,
+          "isBond": false,
+          "change": -0.0504,
           "netValue": 29829329.92,
           "netRate": 0.05512634,
           "buyValue": 285468886.94,
@@ -2907,12 +3961,30 @@
           "concepts": [
             "芯片概念",
             "数据中心"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitDown",
+            "limitUpTime": null,
+            "openTimes": null,
+            "sealMoney": null,
+            "maxSealMoney": null,
+            "continueDayText": null,
+            "continueDayCnt": null,
+            "limitUpReason": null,
+            "isSt": null,
+            "isNew": null,
+            "turnoverRatioPct": 3.199,
+            "turnover": null,
+            "firstSealTime": "13:41",
+            "lastSealTime": "14:55"
+          }
         },
         {
           "thscode": "600008.SH",
           "ticker": "600008",
           "name": "示例机械08",
+          "isBond": false,
           "change": -0.05,
           "netValue": 232615024.52,
           "netRate": 0.25669366,
@@ -2932,12 +4004,15 @@
           "limitReason": null,
           "concepts": [
             "芯片概念"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600001.SH",
           "ticker": "600001",
           "name": "示例电子01",
+          "isBond": false,
           "change": -0.05,
           "netValue": 258000000.0,
           "netRate": 0.25060165,
@@ -2958,12 +4033,18 @@
           "concepts": [
             "预制菜",
             "低空经济"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_sell",
+            "label": "机构游资共振卖出"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600044.SH",
           "ticker": "600044",
           "name": "示例医药44",
+          "isBond": false,
           "change": -0.02,
           "netValue": 3936718.48,
           "netRate": 0.01588337,
@@ -2983,12 +4064,18 @@
           "limitReason": null,
           "concepts": [
             "存储芯片"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_sell",
+            "label": "机构游资共振卖出"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600031.SH",
           "ticker": "600031",
           "name": "示例电子31",
+          "isBond": false,
           "change": 0.03,
           "netValue": 82095701.5,
           "netRate": 0.11360838,
@@ -3008,12 +4095,18 @@
           "limitReason": null,
           "concepts": [
             "猴痘概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "hot_buy_org_sell",
+            "label": "游资接·机构砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600014.SH",
           "ticker": "600014",
           "name": "示例医药14",
+          "isBond": false,
           "change": 0.15,
           "netValue": 27311571.24,
           "netRate": 0.05894987,
@@ -3035,12 +4128,33 @@
             "国企改革",
             "芯片概念",
             "锂电池"
-          ]
+          ],
+          "gameTag": {
+            "key": "hot_buy_org_sell",
+            "label": "游资接·机构砸"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:18",
+            "openTimes": null,
+            "sealMoney": 368910141.35,
+            "maxSealMoney": 710829133.61,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "芯片概念+先进封装",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:18",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600067.SH",
           "ticker": "600067",
           "name": "示例传媒67",
+          "isBond": false,
           "change": -0.05,
           "netValue": 73223076.94,
           "netRate": 0.12797645,
@@ -3060,12 +4174,18 @@
           "limitReason": null,
           "concepts": [
             "光伏概念"
-          ]
+          ],
+          "gameTag": {
+            "key": "hot_buy_org_sell",
+            "label": "游资接·机构砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600035.SH",
           "ticker": "600035",
           "name": "示例能源35",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 57139293.62,
           "netRate": 0.10634764,
@@ -3085,12 +4205,18 @@
           "limitReason": null,
           "concepts": [
             "国企改革"
-          ]
+          ],
+          "gameTag": {
+            "key": "hot_buy_org_sell",
+            "label": "游资接·机构砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "300039.SZ",
           "ticker": "300039",
           "name": "示例化工39",
+          "isBond": false,
           "change": 0.2,
           "netValue": 42967288.69,
           "netRate": 0.12921945,
@@ -3112,18 +4238,24 @@
             "存储芯片",
             "芯片概念",
             "国企改革"
-          ]
+          ],
+          "gameTag": {
+            "key": "hot_buy_org_sell",
+            "label": "游资接·机构砸"
+          },
+          "limitBoard": null
         }
       ]
     },
     "hotMoney": {
       "count": 15,
-      "stockCount": 53,
+      "stockCount": 54,
       "stocks": [
         {
           "thscode": "600059.SH",
           "ticker": "600059",
           "name": "示例化工59",
+          "isBond": false,
           "change": 0.03,
           "netValue": 55394357.04,
           "netRate": 0.07568021,
@@ -3149,12 +4281,18 @@
             "示例游资02",
             "示例游资03",
             "示例游资14"
-          ]
+          ],
+          "gameTag": {
+            "key": "org_buy_hot_sell",
+            "label": "机构买·游资砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "300066.SZ",
           "ticker": "300066",
           "name": "示例环保66",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 28568025.54,
           "netRate": 0.10324195,
@@ -3179,12 +4317,15 @@
           "seats": [
             "示例游资11",
             "示例游资15"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600035.SH",
           "ticker": "600035",
           "name": "示例能源35",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 57139293.62,
           "netRate": 0.10634764,
@@ -3208,12 +4349,18 @@
           "seats": [
             "示例游资13",
             "示例游资14"
-          ]
+          ],
+          "gameTag": {
+            "key": "hot_buy_org_sell",
+            "label": "游资接·机构砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600029.SH",
           "ticker": "600029",
           "name": "示例化工29",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 1692515.59,
           "netRate": 0.00360279,
@@ -3237,12 +4384,33 @@
           "seats": [
             "示例游资10",
             "示例游资15"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:26",
+            "openTimes": 0,
+            "sealMoney": 81341853.29,
+            "maxSealMoney": 194099628.23,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:26",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300006.SZ",
           "ticker": "300006",
           "name": "示例环保06",
+          "isBond": false,
           "change": 0.1005,
           "netValue": -48603404.04,
           "netRate": -0.09130663,
@@ -3266,12 +4434,30 @@
           "seats": [
             "示例游资03",
             "示例游资12"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "10:13",
+            "openTimes": null,
+            "sealMoney": 334549816.13,
+            "maxSealMoney": 424929101.83,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "10:13",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300042.SZ",
           "ticker": "300042",
           "name": "示例材料42",
+          "isBond": false,
           "change": 0.03,
           "netValue": 61370331.07,
           "netRate": 0.09587315,
@@ -3299,13 +4485,19 @@
             "示例游资11",
             "示例游资12",
             "示例游资13"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "300072.SZ",
           "ticker": "300072",
           "name": "示例材料72",
-          "change": 0.1005,
+          "isBond": false,
+          "change": -0.0504,
           "netValue": 29829329.92,
           "netRate": 0.05512634,
           "buyValue": 285468886.94,
@@ -3329,12 +4521,30 @@
           "seats": [
             "示例游资01",
             "示例游资05"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitDown",
+            "limitUpTime": null,
+            "openTimes": null,
+            "sealMoney": null,
+            "maxSealMoney": null,
+            "continueDayText": null,
+            "continueDayCnt": null,
+            "limitUpReason": null,
+            "isSt": null,
+            "isNew": null,
+            "turnoverRatioPct": 3.199,
+            "turnover": null,
+            "firstSealTime": "13:41",
+            "lastSealTime": "14:55"
+          }
         },
         {
           "thscode": "600047.SH",
           "ticker": "600047",
           "name": "示例传媒47",
+          "isBond": false,
           "change": 0.08,
           "netValue": -4905831.08,
           "netRate": -0.01828714,
@@ -3359,12 +4569,15 @@
             "示例游资06",
             "示例游资07",
             "示例游资11"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600010.SH",
           "ticker": "600010",
           "name": "示例科技10",
+          "isBond": false,
           "change": 0.2,
           "netValue": 152336671.56,
           "netRate": 0.13892751,
@@ -3388,12 +4601,30 @@
           "seats": [
             "示例游资01",
             "示例游资15"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:15",
+            "openTimes": null,
+            "sealMoney": 308726572.34,
+            "maxSealMoney": 616013983.69,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:15",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600025.SH",
           "ticker": "600025",
           "name": "示例能源25",
+          "isBond": false,
           "change": -0.05,
           "netValue": 61901244.93,
           "netRate": 0.14826742,
@@ -3419,12 +4650,15 @@
             "示例游资07",
             "示例游资12",
             "示例游资15"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600032.SH",
           "ticker": "600032",
           "name": "示例材料32",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 7156470.16,
           "netRate": 0.02290303,
@@ -3448,12 +4682,15 @@
           ],
           "seats": [
             "示例游资07"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300009.SZ",
           "ticker": "300009",
           "name": "示例化工09",
+          "isBond": false,
           "change": 0.1001,
           "netValue": 147898001.95,
           "netRate": 0.23022741,
@@ -3478,12 +4715,33 @@
           ],
           "seats": [
             "示例游资08"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:14",
+            "openTimes": 1,
+            "sealMoney": 391308152.91,
+            "maxSealMoney": 774128830.33,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "低空经济+飞行汽车",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:14",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600041.SH",
           "ticker": "600041",
           "name": "示例电子41",
+          "isBond": false,
           "change": 0.08,
           "netValue": 40566880.57,
           "netRate": 0.06187491,
@@ -3511,12 +4769,15 @@
             "示例游资06",
             "示例游资14",
             "示例游资15"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600058.SH",
           "ticker": "600058",
           "name": "示例机械58",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 1700781.28,
           "netRate": 0.01027362,
@@ -3541,13 +4802,19 @@
           ],
           "seats": [
             "示例游资14"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600071.SH",
           "ticker": "600071",
           "name": "示例电子71",
-          "change": 0.03,
+          "isBond": false,
+          "change": -0.0998,
           "netValue": 61801880.64,
           "netRate": 0.16234725,
           "buyValue": 221239490.18,
@@ -3571,12 +4838,33 @@
           ],
           "seats": [
             "示例游资02"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitDown",
+            "limitUpTime": null,
+            "openTimes": null,
+            "sealMoney": null,
+            "maxSealMoney": null,
+            "continueDayText": null,
+            "continueDayCnt": null,
+            "limitUpReason": null,
+            "isSt": null,
+            "isNew": null,
+            "turnoverRatioPct": 6.4667,
+            "turnover": null,
+            "firstSealTime": "09:52",
+            "lastSealTime": "10:05"
+          }
         },
         {
           "thscode": "600008.SH",
           "ticker": "600008",
           "name": "示例机械08",
+          "isBond": false,
           "change": -0.05,
           "netValue": 232615024.52,
           "netRate": 0.25669366,
@@ -3600,12 +4888,15 @@
           "seats": [
             "示例游资01",
             "示例游资14"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600052.SH",
           "ticker": "600052",
           "name": "示例材料52",
+          "isBond": false,
           "change": 0.2,
           "netValue": 59692400.68,
           "netRate": 0.08740421,
@@ -3630,12 +4921,15 @@
           ],
           "seats": [
             "示例游资12"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600014.SH",
           "ticker": "600014",
           "name": "示例医药14",
+          "isBond": false,
           "change": 0.15,
           "netValue": 27311571.24,
           "netRate": 0.05894987,
@@ -3661,12 +4955,33 @@
           "seats": [
             "示例游资01",
             "示例游资02"
-          ]
+          ],
+          "gameTag": {
+            "key": "hot_buy_org_sell",
+            "label": "游资接·机构砸"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:18",
+            "openTimes": null,
+            "sealMoney": 368910141.35,
+            "maxSealMoney": 710829133.61,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "芯片概念+先进封装",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:18",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600005.SH",
           "ticker": "600005",
           "name": "示例能源05",
+          "isBond": false,
           "change": 0.15,
           "netValue": 80114298.52,
           "netRate": 0.11352971,
@@ -3692,12 +5007,30 @@
           "seats": [
             "示例游资09",
             "示例游资11"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:12",
+            "openTimes": 1,
+            "sealMoney": 41253369.53,
+            "maxSealMoney": 54335729.22,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:12",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300015.SZ",
           "ticker": "300015",
           "name": "示例能源15",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 64616451.84,
           "netRate": 0.12885035,
@@ -3720,12 +5053,33 @@
           ],
           "seats": [
             "示例游资08"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "10:19",
+            "openTimes": 0,
+            "sealMoney": 282618718.7,
+            "maxSealMoney": 690021485.93,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "国企改革+资产注入",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "10:19",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600067.SH",
           "ticker": "600067",
           "name": "示例传媒67",
+          "isBond": false,
           "change": -0.05,
           "netValue": 73223076.94,
           "netRate": 0.12797645,
@@ -3748,12 +5102,18 @@
           ],
           "seats": [
             "示例游资02"
-          ]
+          ],
+          "gameTag": {
+            "key": "hot_buy_org_sell",
+            "label": "游资接·机构砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600034.SH",
           "ticker": "600034",
           "name": "示例医药34",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 9217011.9,
           "netRate": 0.04264171,
@@ -3777,12 +5137,15 @@
           ],
           "seats": [
             "示例游资01"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300018.SZ",
           "ticker": "300018",
           "name": "示例机械18",
+          "isBond": false,
           "change": 0.2,
           "netValue": 51298926.06,
           "netRate": 0.09131211,
@@ -3808,12 +5171,30 @@
           "seats": [
             "示例游资12",
             "示例游资14"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "10:22",
+            "openTimes": 0,
+            "sealMoney": 27177168.52,
+            "maxSealMoney": 48615272.66,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "芯片概念+先进封装",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "10:22",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600064.SH",
           "ticker": "600064",
           "name": "示例医药64",
+          "isBond": false,
           "change": 0.15,
           "netValue": 25745368.25,
           "netRate": 0.07821101,
@@ -3841,12 +5222,15 @@
             "示例游资03",
             "示例游资13",
             "示例游资14"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600022.SH",
           "ticker": "600022",
           "name": "示例材料22",
+          "isBond": false,
           "change": 0.03,
           "netValue": -15030061.83,
           "netRate": -0.05270695,
@@ -3872,12 +5256,33 @@
           "seats": [
             "示例游资09",
             "示例游资11"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitBreak",
+            "limitUpTime": null,
+            "openTimes": 2,
+            "sealMoney": null,
+            "maxSealMoney": null,
+            "continueDayText": null,
+            "continueDayCnt": null,
+            "limitUpReason": null,
+            "isSt": null,
+            "isNew": null,
+            "turnoverRatioPct": 5.1782,
+            "turnover": 285162781.36,
+            "firstSealTime": "09:48",
+            "lastSealTime": "14:12"
+          }
         },
         {
           "thscode": "600049.SH",
           "ticker": "600049",
           "name": "示例化工49",
+          "isBond": false,
           "change": -0.02,
           "netValue": 62338296.82,
           "netRate": 0.08527865,
@@ -3902,12 +5307,15 @@
           "seats": [
             "示例游资01",
             "示例游资11"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300027.SZ",
           "ticker": "300027",
           "name": "示例传媒27",
+          "isBond": false,
           "change": -0.05,
           "netValue": 44276687.51,
           "netRate": 0.10020678,
@@ -3932,12 +5340,15 @@
             "示例游资05",
             "示例游资07",
             "示例游资13"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600004.SH",
           "ticker": "600004",
           "name": "示例医药04",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 208337093.37,
           "netRate": 0.26070442,
@@ -3962,12 +5373,33 @@
           ],
           "seats": [
             "示例游资01"
-          ]
+          ],
+          "gameTag": {
+            "key": "org_buy_hot_sell",
+            "label": "机构买·游资砸"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:11",
+            "openTimes": 1,
+            "sealMoney": 160869859.93,
+            "maxSealMoney": 298433358.14,
+            "continueDayText": "3连板",
+            "continueDayCnt": 3,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:11",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600026.SH",
           "ticker": "600026",
           "name": "示例环保26",
+          "isBond": false,
           "change": 0.05,
           "netValue": -13279365.12,
           "netRate": -0.02554526,
@@ -3990,12 +5422,18 @@
           ],
           "seats": [
             "示例游资12"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "300024.SZ",
           "ticker": "300024",
           "name": "示例医药24",
+          "isBond": false,
           "change": 0.03,
           "netValue": 51305678.25,
           "netRate": 0.07546947,
@@ -4019,12 +5457,15 @@
           ],
           "seats": [
             "示例游资07"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300003.SZ",
           "ticker": "300003",
           "name": "示例智能03",
+          "isBond": false,
           "change": -0.02,
           "netValue": 207789175.88,
           "netRate": 0.21589239,
@@ -4047,12 +5488,18 @@
           ],
           "seats": [
             "示例游资08"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600070.SH",
           "ticker": "600070",
           "name": "示例科技70",
+          "isBond": false,
           "change": 0.1001,
           "netValue": 53829070.02,
           "netRate": 0.15682688,
@@ -4077,12 +5524,18 @@
           ],
           "seats": [
             "示例游资13"
-          ]
+          ],
+          "gameTag": {
+            "key": "org_buy_hot_sell",
+            "label": "机构买·游资砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600007.SH",
           "ticker": "600007",
           "name": "示例传媒07",
+          "isBond": false,
           "change": -0.02,
           "netValue": 31876528.66,
           "netRate": 0.07588589,
@@ -4107,12 +5560,15 @@
           ],
           "seats": [
             "示例游资01"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600055.SH",
           "ticker": "600055",
           "name": "示例能源55",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 32073869.94,
           "netRate": 0.06233906,
@@ -4135,12 +5591,18 @@
           ],
           "seats": [
             "示例游资11"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "300039.SZ",
           "ticker": "300039",
           "name": "示例化工39",
+          "isBond": false,
           "change": 0.2,
           "netValue": 42967288.69,
           "netRate": 0.12921945,
@@ -4169,12 +5631,18 @@
             "示例游资07",
             "示例游资11",
             "示例游资13"
-          ]
+          ],
+          "gameTag": {
+            "key": "hot_buy_org_sell",
+            "label": "游资接·机构砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600002.SH",
           "ticker": "600002",
           "name": "示例材料02",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 158364164.18,
           "netRate": 0.15447068,
@@ -4198,12 +5666,30 @@
           ],
           "seats": [
             "示例游资03"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "10:10",
+            "openTimes": null,
+            "sealMoney": 281571288.48,
+            "maxSealMoney": 469350116.64,
+            "continueDayText": "2连板",
+            "continueDayCnt": 2,
+            "limitUpReason": "低空经济+飞行汽车",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "10:10",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600011.SH",
           "ticker": "600011",
           "name": "示例电子11",
+          "isBond": false,
           "change": 0.15,
           "netValue": -19568780.49,
           "netRate": -0.0596956,
@@ -4228,12 +5714,30 @@
           ],
           "seats": [
             "示例游资10"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "10:16",
+            "openTimes": null,
+            "sealMoney": 452589041.33,
+            "maxSealMoney": 766406272.62,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "机器人概念+减速器",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "10:16",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600050.SH",
           "ticker": "600050",
           "name": "示例科技50",
+          "isBond": false,
           "change": 0.05,
           "netValue": -6397020.33,
           "netRate": -0.01484257,
@@ -4257,12 +5761,15 @@
           ],
           "seats": [
             "示例游资12"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300036.SZ",
           "ticker": "300036",
           "name": "示例环保36",
+          "isBond": false,
           "change": 0.15,
           "netValue": 6957380.91,
           "netRate": 0.02759994,
@@ -4285,12 +5792,15 @@
           ],
           "seats": [
             "示例游资10"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300051.SZ",
           "ticker": "300051",
           "name": "示例电子51",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 37481828.68,
           "netRate": 0.10124858,
@@ -4313,12 +5823,15 @@
           ],
           "seats": [
             "示例游资10"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600037.SH",
           "ticker": "600037",
           "name": "示例传媒37",
+          "isBond": false,
           "change": 0.1001,
           "netValue": 61811934.97,
           "netRate": 0.21392199,
@@ -4341,12 +5854,47 @@
           ],
           "seats": [
             "示例游资14"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
+        },
+        {
+          "thscode": null,
+          "ticker": "113712",
+          "name": "示例转债",
+          "isBond": true,
+          "change": 0.158056,
+          "netValue": -502940.0,
+          "netRate": -6.174e-05,
+          "buyValue": 1143307040.0,
+          "sellValue": 1143809980.0,
+          "amount": 2287117020.0,
+          "orgNetValue": null,
+          "orgNetRate": null,
+          "orgBuyNum": null,
+          "orgSellNum": null,
+          "hotMoneyNetValue": -353610.0,
+          "hotMoneyNetRate": null,
+          "hotMoneyItemNetValue": -353610.0,
+          "hotMoneyItemNetRate": -0.00015461,
+          "hotRank": 800,
+          "rangeDays": 1,
+          "limitReason": null,
+          "concepts": [],
+          "seats": [
+            "示例游资15"
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600062.SH",
           "ticker": "600062",
           "name": "示例材料62",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 25951408.21,
           "netRate": 0.06453723,
@@ -4371,12 +5919,15 @@
           ],
           "seats": [
             "示例游资13"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "300030.SZ",
           "ticker": "300030",
           "name": "示例科技30",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 41594643.26,
           "netRate": 0.08119805,
@@ -4399,12 +5950,30 @@
           ],
           "seats": [
             "示例游资11"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:27",
+            "openTimes": 0,
+            "sealMoney": 58353189.37,
+            "maxSealMoney": 98398257.29,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "光伏概念+储能",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:27",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600043.SH",
           "ticker": "600043",
           "name": "示例智能43",
+          "isBond": false,
           "change": 0.2,
           "netValue": 81750325.01,
           "netRate": 0.11229523,
@@ -4428,12 +5997,15 @@
           ],
           "seats": [
             "示例游资13"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600038.SH",
           "ticker": "600038",
           "name": "示例机械38",
+          "isBond": false,
           "change": 0.2,
           "netValue": -19225561.4,
           "netRate": -0.04118227,
@@ -4457,12 +6029,15 @@
           ],
           "seats": [
             "示例游资12"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600023.SH",
           "ticker": "600023",
           "name": "示例智能23",
+          "isBond": false,
           "change": 0.1001,
           "netValue": 23391627.02,
           "netRate": 0.07021461,
@@ -4485,12 +6060,33 @@
           ],
           "seats": [
             "示例游资07"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:24",
+            "openTimes": 0,
+            "sealMoney": 161571069.96,
+            "maxSealMoney": 258280934.52,
+            "continueDayText": "首板",
+            "continueDayCnt": 1,
+            "limitUpReason": "光伏概念+储能",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:24",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "300012.SZ",
           "ticker": "300012",
           "name": "示例材料12",
+          "isBond": false,
           "change": 0.05,
           "netValue": 124051676.3,
           "netRate": 0.1388434,
@@ -4515,12 +6111,33 @@
           ],
           "seats": [
             "示例游资04"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_sell",
+            "label": "机构游资共振卖出"
+          },
+          "limitBoard": {
+            "status": "limitBreak",
+            "limitUpTime": null,
+            "openTimes": 1,
+            "sealMoney": null,
+            "maxSealMoney": null,
+            "continueDayText": null,
+            "continueDayCnt": null,
+            "limitUpReason": null,
+            "isSt": null,
+            "isNew": null,
+            "turnoverRatioPct": 9.8192,
+            "turnover": 893464676.83,
+            "firstSealTime": "09:48",
+            "lastSealTime": "14:12"
+          }
         },
         {
           "thscode": "600016.SH",
           "ticker": "600016",
           "name": "示例环保16",
+          "isBond": false,
           "change": 0.1005,
           "netValue": 10798736.48,
           "netRate": 0.02904825,
@@ -4543,12 +6160,33 @@
           ],
           "seats": [
             "示例游资10"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": {
+            "status": "limitUp",
+            "limitUpTime": "09:20",
+            "openTimes": 0,
+            "sealMoney": 166666923.2,
+            "maxSealMoney": 306071394.84,
+            "continueDayText": "3连板",
+            "continueDayCnt": 3,
+            "limitUpReason": "芯片概念+先进封装",
+            "isSt": false,
+            "isNew": false,
+            "turnoverRatioPct": null,
+            "turnover": null,
+            "firstSealTime": "09:20",
+            "lastSealTime": null
+          }
         },
         {
           "thscode": "600068.SH",
           "ticker": "600068",
           "name": "示例机械68",
+          "isBond": false,
           "change": 0.0998,
           "netValue": -4480037.12,
           "netRate": -0.02495046,
@@ -4573,12 +6211,18 @@
           ],
           "seats": [
             "示例游资13"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "300033.SZ",
           "ticker": "300033",
           "name": "示例智能33",
+          "isBond": false,
           "change": 0.0998,
           "netValue": 38552554.06,
           "netRate": 0.07842759,
@@ -4603,12 +6247,15 @@
           ],
           "seats": [
             "示例游资09"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600053.SH",
           "ticker": "600053",
           "name": "示例智能53",
+          "isBond": false,
           "change": -0.02,
           "netValue": 17568814.14,
           "netRate": 0.03836207,
@@ -4632,12 +6279,15 @@
           ],
           "seats": [
             "示例游资14"
-          ]
+          ],
+          "gameTag": null,
+          "limitBoard": null
         },
         {
           "thscode": "600065.SH",
           "ticker": "600065",
           "name": "示例能源65",
+          "isBond": false,
           "change": -0.05,
           "netValue": 49194186.06,
           "netRate": 0.08269957,
@@ -4660,12 +6310,18 @@
           ],
           "seats": [
             "示例游资02"
-          ]
+          ],
+          "gameTag": {
+            "key": "org_buy_hot_sell",
+            "label": "机构买·游资砸"
+          },
+          "limitBoard": null
         },
         {
           "thscode": "600040.SH",
           "ticker": "600040",
           "name": "示例科技40",
+          "isBond": false,
           "change": 0.2,
           "netValue": -20732916.46,
           "netRate": -0.0842938,
@@ -4688,7 +6344,12 @@
           ],
           "seats": [
             "示例游资10"
-          ]
+          ],
+          "gameTag": {
+            "key": "resonance_buy",
+            "label": "机构游资共振"
+          },
+          "limitBoard": null
         }
       ],
       "seats": [
@@ -4701,6 +6362,7 @@
               "thscode": "600014.SH",
               "ticker": "600014",
               "name": "示例医药14",
+              "isBond": false,
               "change": 0.15,
               "netValue": 27311571.24,
               "netRate": 0.05894987,
@@ -4722,12 +6384,33 @@
                 "国企改革",
                 "芯片概念",
                 "锂电池"
-              ]
+              ],
+              "gameTag": {
+                "key": "hot_buy_org_sell",
+                "label": "游资接·机构砸"
+              },
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "09:18",
+                "openTimes": null,
+                "sealMoney": 368910141.35,
+                "maxSealMoney": 710829133.61,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "芯片概念+先进封装",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "09:18",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "600034.SH",
               "ticker": "600034",
               "name": "示例医药34",
+              "isBond": false,
               "change": 0.0998,
               "netValue": 9217011.9,
               "netRate": 0.04264171,
@@ -4748,12 +6431,15 @@
               "concepts": [
                 "人工智能",
                 "猴痘概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600008.SH",
               "ticker": "600008",
               "name": "示例机械08",
+              "isBond": false,
               "change": -0.05,
               "netValue": 232615024.52,
               "netRate": 0.25669366,
@@ -4773,12 +6459,15 @@
               "limitReason": null,
               "concepts": [
                 "芯片概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600004.SH",
               "ticker": "600004",
               "name": "示例医药04",
+              "isBond": false,
               "change": 0.0998,
               "netValue": 208337093.37,
               "netRate": 0.26070442,
@@ -4800,12 +6489,33 @@
                 "人工智能",
                 "预制菜",
                 "数据中心"
-              ]
+              ],
+              "gameTag": {
+                "key": "org_buy_hot_sell",
+                "label": "机构买·游资砸"
+              },
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "09:11",
+                "openTimes": 1,
+                "sealMoney": 160869859.93,
+                "maxSealMoney": 298433358.14,
+                "continueDayText": "3连板",
+                "continueDayCnt": 3,
+                "limitUpReason": "机器人概念+减速器",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "09:11",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "600010.SH",
               "ticker": "600010",
               "name": "示例科技10",
+              "isBond": false,
               "change": 0.2,
               "netValue": 152336671.56,
               "netRate": 0.13892751,
@@ -4825,12 +6535,30 @@
               "limitReason": null,
               "concepts": [
                 "光伏概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "09:15",
+                "openTimes": null,
+                "sealMoney": 308726572.34,
+                "maxSealMoney": 616013983.69,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "机器人概念+减速器",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "09:15",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "600049.SH",
               "ticker": "600049",
               "name": "示例化工49",
+              "isBond": false,
               "change": -0.02,
               "netValue": 62338296.82,
               "netRate": 0.08527865,
@@ -4851,12 +6579,15 @@
               "concepts": [
                 "锂电池",
                 "国企改革"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600007.SH",
               "ticker": "600007",
               "name": "示例传媒07",
+              "isBond": false,
               "change": -0.02,
               "netValue": 31876528.66,
               "netRate": 0.07588589,
@@ -4878,13 +6609,16 @@
                 "人工智能",
                 "锂电池",
                 "机器人概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "300072.SZ",
               "ticker": "300072",
               "name": "示例材料72",
-              "change": 0.1005,
+              "isBond": false,
+              "change": -0.0504,
               "netValue": 29829329.92,
               "netRate": 0.05512634,
               "buyValue": 285468886.94,
@@ -4904,9 +6638,28 @@
               "concepts": [
                 "芯片概念",
                 "数据中心"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": {
+                "status": "limitDown",
+                "limitUpTime": null,
+                "openTimes": null,
+                "sealMoney": null,
+                "maxSealMoney": null,
+                "continueDayText": null,
+                "continueDayCnt": null,
+                "limitUpReason": null,
+                "isSt": null,
+                "isNew": null,
+                "turnoverRatioPct": 3.199,
+                "turnover": null,
+                "firstSealTime": "13:41",
+                "lastSealTime": "14:55"
+              }
             }
-          ]
+          ],
+          "buyingExBond": 113977564.87,
+          "stockCountExBond": 8
         },
         {
           "name": "示例游资02",
@@ -4917,6 +6670,7 @@
               "thscode": "600059.SH",
               "ticker": "600059",
               "name": "示例化工59",
+              "isBond": false,
               "change": 0.03,
               "netValue": 55394357.04,
               "netRate": 0.07568021,
@@ -4937,12 +6691,18 @@
               "concepts": [
                 "数据中心",
                 "先进封装"
-              ]
+              ],
+              "gameTag": {
+                "key": "org_buy_hot_sell",
+                "label": "机构买·游资砸"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "600041.SH",
               "ticker": "600041",
               "name": "示例电子41",
+              "isBond": false,
               "change": 0.08,
               "netValue": 40566880.57,
               "netRate": 0.06187491,
@@ -4964,13 +6724,16 @@
                 "先进封装",
                 "低空经济",
                 "锂电池"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600071.SH",
               "ticker": "600071",
               "name": "示例电子71",
-              "change": 0.03,
+              "isBond": false,
+              "change": -0.0998,
               "netValue": 61801880.64,
               "netRate": 0.16234725,
               "buyValue": 221239490.18,
@@ -4991,12 +6754,33 @@
                 "预制菜",
                 "芯片概念",
                 "低空经济"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": {
+                "status": "limitDown",
+                "limitUpTime": null,
+                "openTimes": null,
+                "sealMoney": null,
+                "maxSealMoney": null,
+                "continueDayText": null,
+                "continueDayCnt": null,
+                "limitUpReason": null,
+                "isSt": null,
+                "isNew": null,
+                "turnoverRatioPct": 6.4667,
+                "turnover": null,
+                "firstSealTime": "09:52",
+                "lastSealTime": "10:05"
+              }
             },
             {
               "thscode": "600067.SH",
               "ticker": "600067",
               "name": "示例传媒67",
+              "isBond": false,
               "change": -0.05,
               "netValue": 73223076.94,
               "netRate": 0.12797645,
@@ -5016,12 +6800,18 @@
               "limitReason": null,
               "concepts": [
                 "光伏概念"
-              ]
+              ],
+              "gameTag": {
+                "key": "hot_buy_org_sell",
+                "label": "游资接·机构砸"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "300039.SZ",
               "ticker": "300039",
               "name": "示例化工39",
+              "isBond": false,
               "change": 0.2,
               "netValue": 42967288.69,
               "netRate": 0.12921945,
@@ -5043,12 +6833,18 @@
                 "存储芯片",
                 "芯片概念",
                 "国企改革"
-              ]
+              ],
+              "gameTag": {
+                "key": "hot_buy_org_sell",
+                "label": "游资接·机构砸"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "600014.SH",
               "ticker": "600014",
               "name": "示例医药14",
+              "isBond": false,
               "change": 0.15,
               "netValue": 27311571.24,
               "netRate": 0.05894987,
@@ -5070,12 +6866,33 @@
                 "国企改革",
                 "芯片概念",
                 "锂电池"
-              ]
+              ],
+              "gameTag": {
+                "key": "hot_buy_org_sell",
+                "label": "游资接·机构砸"
+              },
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "09:18",
+                "openTimes": null,
+                "sealMoney": 368910141.35,
+                "maxSealMoney": 710829133.61,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "芯片概念+先进封装",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "09:18",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "600064.SH",
               "ticker": "600064",
               "name": "示例医药64",
+              "isBond": false,
               "change": 0.15,
               "netValue": 25745368.25,
               "netRate": 0.07821101,
@@ -5097,12 +6914,15 @@
                 "先进封装",
                 "光伏概念",
                 "猴痘概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600065.SH",
               "ticker": "600065",
               "name": "示例能源65",
+              "isBond": false,
               "change": -0.05,
               "netValue": 49194186.06,
               "netRate": 0.08269957,
@@ -5122,19 +6942,27 @@
               "limitReason": null,
               "concepts": [
                 "先进封装"
-              ]
+              ],
+              "gameTag": {
+                "key": "org_buy_hot_sell",
+                "label": "机构买·游资砸"
+              },
+              "limitBoard": null
             }
-          ]
+          ],
+          "buyingExBond": 101299725.06,
+          "stockCountExBond": 8
         },
         {
           "name": "示例游资15",
-          "buying": 94103116.27,
-          "stockCount": 5,
+          "buying": 93749506.27,
+          "stockCount": 6,
           "rows": [
             {
               "thscode": "300066.SZ",
               "ticker": "300066",
               "name": "示例环保66",
+              "isBond": false,
               "change": 0.0998,
               "netValue": 28568025.54,
               "netRate": 0.10324195,
@@ -5155,12 +6983,15 @@
               "concepts": [
                 "存储芯片",
                 "人工智能"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600029.SH",
               "ticker": "600029",
               "name": "示例化工29",
+              "isBond": false,
               "change": 0.1005,
               "netValue": 1692515.59,
               "netRate": 0.00360279,
@@ -5180,12 +7011,33 @@
               "limitReason": "国企改革+资产注入",
               "concepts": [
                 "猴痘概念"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "09:26",
+                "openTimes": 0,
+                "sealMoney": 81341853.29,
+                "maxSealMoney": 194099628.23,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "机器人概念+减速器",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "09:26",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "600025.SH",
               "ticker": "600025",
               "name": "示例能源25",
+              "isBond": false,
               "change": -0.05,
               "netValue": 61901244.93,
               "netRate": 0.14826742,
@@ -5206,12 +7058,15 @@
               "concepts": [
                 "先进封装",
                 "人工智能"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600010.SH",
               "ticker": "600010",
               "name": "示例科技10",
+              "isBond": false,
               "change": 0.2,
               "netValue": 152336671.56,
               "netRate": 0.13892751,
@@ -5231,12 +7086,30 @@
               "limitReason": null,
               "concepts": [
                 "光伏概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "09:15",
+                "openTimes": null,
+                "sealMoney": 308726572.34,
+                "maxSealMoney": 616013983.69,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "机器人概念+减速器",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "09:15",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "600041.SH",
               "ticker": "600041",
               "name": "示例电子41",
+              "isBond": false,
               "change": 0.08,
               "netValue": 40566880.57,
               "netRate": 0.06187491,
@@ -5258,9 +7131,39 @@
                 "先进封装",
                 "低空经济",
                 "锂电池"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
+            },
+            {
+              "thscode": null,
+              "ticker": "113712",
+              "name": "示例转债",
+              "isBond": true,
+              "change": 0.158056,
+              "netValue": -502940.0,
+              "netRate": -6.174e-05,
+              "buyValue": 1143307040.0,
+              "sellValue": 1143809980.0,
+              "amount": 2287117020.0,
+              "orgNetValue": null,
+              "orgNetRate": null,
+              "orgBuyNum": null,
+              "orgSellNum": null,
+              "hotMoneyNetValue": -353610.0,
+              "hotMoneyNetRate": null,
+              "hotMoneyItemNetValue": -353610.0,
+              "hotMoneyItemNetRate": -0.00015461,
+              "hotRank": 800,
+              "rangeDays": 1,
+              "limitReason": null,
+              "concepts": [],
+              "gameTag": null,
+              "limitBoard": null
             }
-          ]
+          ],
+          "buyingExBond": 94103116.27,
+          "stockCountExBond": 5
         },
         {
           "name": "示例游资14",
@@ -5271,6 +7174,7 @@
               "thscode": "600059.SH",
               "ticker": "600059",
               "name": "示例化工59",
+              "isBond": false,
               "change": 0.03,
               "netValue": 55394357.04,
               "netRate": 0.07568021,
@@ -5291,12 +7195,18 @@
               "concepts": [
                 "数据中心",
                 "先进封装"
-              ]
+              ],
+              "gameTag": {
+                "key": "org_buy_hot_sell",
+                "label": "机构买·游资砸"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "600058.SH",
               "ticker": "600058",
               "name": "示例机械58",
+              "isBond": false,
               "change": 0.1005,
               "netValue": 1700781.28,
               "netRate": 0.01027362,
@@ -5318,12 +7228,18 @@
                 "机器人概念",
                 "预制菜",
                 "人工智能"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "600035.SH",
               "ticker": "600035",
               "name": "示例能源35",
+              "isBond": false,
               "change": 0.0998,
               "netValue": 57139293.62,
               "netRate": 0.10634764,
@@ -5343,12 +7259,18 @@
               "limitReason": null,
               "concepts": [
                 "国企改革"
-              ]
+              ],
+              "gameTag": {
+                "key": "hot_buy_org_sell",
+                "label": "游资接·机构砸"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "600041.SH",
               "ticker": "600041",
               "name": "示例电子41",
+              "isBond": false,
               "change": 0.08,
               "netValue": 40566880.57,
               "netRate": 0.06187491,
@@ -5370,12 +7292,15 @@
                 "先进封装",
                 "低空经济",
                 "锂电池"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600064.SH",
               "ticker": "600064",
               "name": "示例医药64",
+              "isBond": false,
               "change": 0.15,
               "netValue": 25745368.25,
               "netRate": 0.07821101,
@@ -5397,12 +7322,15 @@
                 "先进封装",
                 "光伏概念",
                 "猴痘概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600008.SH",
               "ticker": "600008",
               "name": "示例机械08",
+              "isBond": false,
               "change": -0.05,
               "netValue": 232615024.52,
               "netRate": 0.25669366,
@@ -5422,12 +7350,15 @@
               "limitReason": null,
               "concepts": [
                 "芯片概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600037.SH",
               "ticker": "600037",
               "name": "示例传媒37",
+              "isBond": false,
               "change": 0.1001,
               "netValue": 61811934.97,
               "netRate": 0.21392199,
@@ -5447,12 +7378,18 @@
               "limitReason": null,
               "concepts": [
                 "预制菜"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "300018.SZ",
               "ticker": "300018",
               "name": "示例机械18",
+              "isBond": false,
               "change": 0.2,
               "netValue": 51298926.06,
               "netRate": 0.09131211,
@@ -5474,12 +7411,30 @@
                 "人工智能",
                 "猴痘概念",
                 "芯片概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "10:22",
+                "openTimes": 0,
+                "sealMoney": 27177168.52,
+                "maxSealMoney": 48615272.66,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "芯片概念+先进封装",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "10:22",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "600053.SH",
               "ticker": "600053",
               "name": "示例智能53",
+              "isBond": false,
               "change": -0.02,
               "netValue": 17568814.14,
               "netRate": 0.03836207,
@@ -5500,9 +7455,13 @@
               "concepts": [
                 "光伏概念",
                 "机器人概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             }
-          ]
+          ],
+          "buyingExBond": 87969314.11,
+          "stockCountExBond": 9
         },
         {
           "name": "示例游资12",
@@ -5513,6 +7472,7 @@
               "thscode": "300006.SZ",
               "ticker": "300006",
               "name": "示例环保06",
+              "isBond": false,
               "change": 0.1005,
               "netValue": -48603404.04,
               "netRate": -0.09130663,
@@ -5532,12 +7492,30 @@
               "limitReason": null,
               "concepts": [
                 "人工智能"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "10:13",
+                "openTimes": null,
+                "sealMoney": 334549816.13,
+                "maxSealMoney": 424929101.83,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "机器人概念+减速器",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "10:13",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "600052.SH",
               "ticker": "600052",
               "name": "示例材料52",
+              "isBond": false,
               "change": 0.2,
               "netValue": 59692400.68,
               "netRate": 0.08740421,
@@ -5559,12 +7537,15 @@
                 "数据中心",
                 "机器人概念",
                 "低空经济"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "300018.SZ",
               "ticker": "300018",
               "name": "示例机械18",
+              "isBond": false,
               "change": 0.2,
               "netValue": 51298926.06,
               "netRate": 0.09131211,
@@ -5586,12 +7567,30 @@
                 "人工智能",
                 "猴痘概念",
                 "芯片概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "10:22",
+                "openTimes": 0,
+                "sealMoney": 27177168.52,
+                "maxSealMoney": 48615272.66,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "芯片概念+先进封装",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "10:22",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "600026.SH",
               "ticker": "600026",
               "name": "示例环保26",
+              "isBond": false,
               "change": 0.05,
               "netValue": -13279365.12,
               "netRate": -0.02554526,
@@ -5611,12 +7610,18 @@
               "limitReason": "机器人概念+减速器",
               "concepts": [
                 "人工智能"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "600025.SH",
               "ticker": "600025",
               "name": "示例能源25",
+              "isBond": false,
               "change": -0.05,
               "netValue": 61901244.93,
               "netRate": 0.14826742,
@@ -5637,12 +7642,15 @@
               "concepts": [
                 "先进封装",
                 "人工智能"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600050.SH",
               "ticker": "600050",
               "name": "示例科技50",
+              "isBond": false,
               "change": 0.05,
               "netValue": -6397020.33,
               "netRate": -0.01484257,
@@ -5663,12 +7671,15 @@
               "concepts": [
                 "猴痘概念",
                 "机器人概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600038.SH",
               "ticker": "600038",
               "name": "示例机械38",
+              "isBond": false,
               "change": 0.2,
               "netValue": -19225561.4,
               "netRate": -0.04118227,
@@ -5689,12 +7700,15 @@
               "concepts": [
                 "数据中心",
                 "芯片概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "300042.SZ",
               "ticker": "300042",
               "name": "示例材料42",
+              "isBond": false,
               "change": 0.03,
               "netValue": 61370331.07,
               "netRate": 0.09587315,
@@ -5715,9 +7729,16 @@
               "concepts": [
                 "光伏概念",
                 "人工智能"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": null
             }
-          ]
+          ],
+          "buyingExBond": 83557181.5,
+          "stockCountExBond": 8
         },
         {
           "name": "示例游资07",
@@ -5728,6 +7749,7 @@
               "thscode": "600032.SH",
               "ticker": "600032",
               "name": "示例材料32",
+              "isBond": false,
               "change": 0.1005,
               "netValue": 7156470.16,
               "netRate": 0.02290303,
@@ -5748,12 +7770,15 @@
               "concepts": [
                 "预制菜",
                 "国企改革"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "300027.SZ",
               "ticker": "300027",
               "name": "示例传媒27",
+              "isBond": false,
               "change": -0.05,
               "netValue": 44276687.51,
               "netRate": 0.10020678,
@@ -5773,12 +7798,15 @@
               "limitReason": null,
               "concepts": [
                 "预制菜"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "300024.SZ",
               "ticker": "300024",
               "name": "示例医药24",
+              "isBond": false,
               "change": 0.03,
               "netValue": 51305678.25,
               "netRate": 0.07546947,
@@ -5799,12 +7827,15 @@
               "concepts": [
                 "光伏概念",
                 "存储芯片"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "300039.SZ",
               "ticker": "300039",
               "name": "示例化工39",
+              "isBond": false,
               "change": 0.2,
               "netValue": 42967288.69,
               "netRate": 0.12921945,
@@ -5826,12 +7857,18 @@
                 "存储芯片",
                 "芯片概念",
                 "国企改革"
-              ]
+              ],
+              "gameTag": {
+                "key": "hot_buy_org_sell",
+                "label": "游资接·机构砸"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "600025.SH",
               "ticker": "600025",
               "name": "示例能源25",
+              "isBond": false,
               "change": -0.05,
               "netValue": 61901244.93,
               "netRate": 0.14826742,
@@ -5852,12 +7889,15 @@
               "concepts": [
                 "先进封装",
                 "人工智能"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600023.SH",
               "ticker": "600023",
               "name": "示例智能23",
+              "isBond": false,
               "change": 0.1001,
               "netValue": 23391627.02,
               "netRate": 0.07021461,
@@ -5877,12 +7917,33 @@
               "limitReason": null,
               "concepts": [
                 "先进封装"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "09:24",
+                "openTimes": 0,
+                "sealMoney": 161571069.96,
+                "maxSealMoney": 258280934.52,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "光伏概念+储能",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "09:24",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "600047.SH",
               "ticker": "600047",
               "name": "示例传媒47",
+              "isBond": false,
               "change": 0.08,
               "netValue": -4905831.08,
               "netRate": -0.01828714,
@@ -5902,9 +7963,13 @@
               "limitReason": "国企改革+资产注入",
               "concepts": [
                 "先进封装"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             }
-          ]
+          ],
+          "buyingExBond": 63108518.87,
+          "stockCountExBond": 7
         },
         {
           "name": "示例游资08",
@@ -5915,6 +7980,7 @@
               "thscode": "300009.SZ",
               "ticker": "300009",
               "name": "示例化工09",
+              "isBond": false,
               "change": 0.1001,
               "netValue": 147898001.95,
               "netRate": 0.23022741,
@@ -5936,12 +8002,33 @@
                 "预制菜",
                 "锂电池",
                 "先进封装"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "09:14",
+                "openTimes": 1,
+                "sealMoney": 391308152.91,
+                "maxSealMoney": 774128830.33,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "低空经济+飞行汽车",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "09:14",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "300015.SZ",
               "ticker": "300015",
               "name": "示例能源15",
+              "isBond": false,
               "change": 0.0998,
               "netValue": 64616451.84,
               "netRate": 0.12885035,
@@ -5961,12 +8048,33 @@
               "limitReason": null,
               "concepts": [
                 "低空经济"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "10:19",
+                "openTimes": 0,
+                "sealMoney": 282618718.7,
+                "maxSealMoney": 690021485.93,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "国企改革+资产注入",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "10:19",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "300003.SZ",
               "ticker": "300003",
               "name": "示例智能03",
+              "isBond": false,
               "change": -0.02,
               "netValue": 207789175.88,
               "netRate": 0.21589239,
@@ -5986,9 +8094,16 @@
               "limitReason": null,
               "concepts": [
                 "预制菜"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": null
             }
-          ]
+          ],
+          "buyingExBond": 57501037.07,
+          "stockCountExBond": 3
         },
         {
           "name": "示例游资09",
@@ -5999,6 +8114,7 @@
               "thscode": "600005.SH",
               "ticker": "600005",
               "name": "示例能源05",
+              "isBond": false,
               "change": 0.15,
               "netValue": 80114298.52,
               "netRate": 0.11352971,
@@ -6020,12 +8136,30 @@
                 "存储芯片",
                 "光伏概念",
                 "芯片概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "09:12",
+                "openTimes": 1,
+                "sealMoney": 41253369.53,
+                "maxSealMoney": 54335729.22,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "机器人概念+减速器",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "09:12",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "300042.SZ",
               "ticker": "300042",
               "name": "示例材料42",
+              "isBond": false,
               "change": 0.03,
               "netValue": 61370331.07,
               "netRate": 0.09587315,
@@ -6046,12 +8180,18 @@
               "concepts": [
                 "光伏概念",
                 "人工智能"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "600022.SH",
               "ticker": "600022",
               "name": "示例材料22",
+              "isBond": false,
               "change": 0.03,
               "netValue": -15030061.83,
               "netRate": -0.05270695,
@@ -6073,12 +8213,33 @@
                 "低空经济",
                 "芯片概念",
                 "存储芯片"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": {
+                "status": "limitBreak",
+                "limitUpTime": null,
+                "openTimes": 2,
+                "sealMoney": null,
+                "maxSealMoney": null,
+                "continueDayText": null,
+                "continueDayCnt": null,
+                "limitUpReason": null,
+                "isSt": null,
+                "isNew": null,
+                "turnoverRatioPct": 5.1782,
+                "turnover": 285162781.36,
+                "firstSealTime": "09:48",
+                "lastSealTime": "14:12"
+              }
             },
             {
               "thscode": "300033.SZ",
               "ticker": "300033",
               "name": "示例智能33",
+              "isBond": false,
               "change": 0.0998,
               "netValue": 38552554.06,
               "netRate": 0.07842759,
@@ -6100,9 +8261,13 @@
                 "国企改革",
                 "光伏概念",
                 "猴痘概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             }
-          ]
+          ],
+          "buyingExBond": 57025477.41,
+          "stockCountExBond": 4
         },
         {
           "name": "示例游资05",
@@ -6113,6 +8278,7 @@
               "thscode": "300042.SZ",
               "ticker": "300042",
               "name": "示例材料42",
+              "isBond": false,
               "change": 0.03,
               "netValue": 61370331.07,
               "netRate": 0.09587315,
@@ -6133,13 +8299,19 @@
               "concepts": [
                 "光伏概念",
                 "人工智能"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "300072.SZ",
               "ticker": "300072",
               "name": "示例材料72",
-              "change": 0.1005,
+              "isBond": false,
+              "change": -0.0504,
               "netValue": 29829329.92,
               "netRate": 0.05512634,
               "buyValue": 285468886.94,
@@ -6159,12 +8331,30 @@
               "concepts": [
                 "芯片概念",
                 "数据中心"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": {
+                "status": "limitDown",
+                "limitUpTime": null,
+                "openTimes": null,
+                "sealMoney": null,
+                "maxSealMoney": null,
+                "continueDayText": null,
+                "continueDayCnt": null,
+                "limitUpReason": null,
+                "isSt": null,
+                "isNew": null,
+                "turnoverRatioPct": 3.199,
+                "turnover": null,
+                "firstSealTime": "13:41",
+                "lastSealTime": "14:55"
+              }
             },
             {
               "thscode": "300027.SZ",
               "ticker": "300027",
               "name": "示例传媒27",
+              "isBond": false,
               "change": -0.05,
               "netValue": 44276687.51,
               "netRate": 0.10020678,
@@ -6184,9 +8374,13 @@
               "limitReason": null,
               "concepts": [
                 "预制菜"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             }
-          ]
+          ],
+          "buyingExBond": 56947269.08,
+          "stockCountExBond": 3
         },
         {
           "name": "示例游资11",
@@ -6197,6 +8391,7 @@
               "thscode": "600047.SH",
               "ticker": "600047",
               "name": "示例传媒47",
+              "isBond": false,
               "change": 0.08,
               "netValue": -4905831.08,
               "netRate": -0.01828714,
@@ -6216,12 +8411,15 @@
               "limitReason": "国企改革+资产注入",
               "concepts": [
                 "先进封装"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "300066.SZ",
               "ticker": "300066",
               "name": "示例环保66",
+              "isBond": false,
               "change": 0.0998,
               "netValue": 28568025.54,
               "netRate": 0.10324195,
@@ -6242,12 +8440,15 @@
               "concepts": [
                 "存储芯片",
                 "人工智能"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600022.SH",
               "ticker": "600022",
               "name": "示例材料22",
+              "isBond": false,
               "change": 0.03,
               "netValue": -15030061.83,
               "netRate": -0.05270695,
@@ -6269,12 +8470,33 @@
                 "低空经济",
                 "芯片概念",
                 "存储芯片"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": {
+                "status": "limitBreak",
+                "limitUpTime": null,
+                "openTimes": 2,
+                "sealMoney": null,
+                "maxSealMoney": null,
+                "continueDayText": null,
+                "continueDayCnt": null,
+                "limitUpReason": null,
+                "isSt": null,
+                "isNew": null,
+                "turnoverRatioPct": 5.1782,
+                "turnover": 285162781.36,
+                "firstSealTime": "09:48",
+                "lastSealTime": "14:12"
+              }
             },
             {
               "thscode": "600055.SH",
               "ticker": "600055",
               "name": "示例能源55",
+              "isBond": false,
               "change": 0.0998,
               "netValue": 32073869.94,
               "netRate": 0.06233906,
@@ -6294,12 +8516,18 @@
               "limitReason": null,
               "concepts": [
                 "光伏概念"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "600049.SH",
               "ticker": "600049",
               "name": "示例化工49",
+              "isBond": false,
               "change": -0.02,
               "netValue": 62338296.82,
               "netRate": 0.08527865,
@@ -6320,12 +8548,15 @@
               "concepts": [
                 "锂电池",
                 "国企改革"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "300030.SZ",
               "ticker": "300030",
               "name": "示例科技30",
+              "isBond": false,
               "change": 0.1005,
               "netValue": 41594643.26,
               "netRate": 0.08119805,
@@ -6345,12 +8576,30 @@
               "limitReason": null,
               "concepts": [
                 "数据中心"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "09:27",
+                "openTimes": 0,
+                "sealMoney": 58353189.37,
+                "maxSealMoney": 98398257.29,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "光伏概念+储能",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "09:27",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "300039.SZ",
               "ticker": "300039",
               "name": "示例化工39",
+              "isBond": false,
               "change": 0.2,
               "netValue": 42967288.69,
               "netRate": 0.12921945,
@@ -6372,12 +8621,18 @@
                 "存储芯片",
                 "芯片概念",
                 "国企改革"
-              ]
+              ],
+              "gameTag": {
+                "key": "hot_buy_org_sell",
+                "label": "游资接·机构砸"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "300042.SZ",
               "ticker": "300042",
               "name": "示例材料42",
+              "isBond": false,
               "change": 0.03,
               "netValue": 61370331.07,
               "netRate": 0.09587315,
@@ -6398,12 +8653,18 @@
               "concepts": [
                 "光伏概念",
                 "人工智能"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "600005.SH",
               "ticker": "600005",
               "name": "示例能源05",
+              "isBond": false,
               "change": 0.15,
               "netValue": 80114298.52,
               "netRate": 0.11352971,
@@ -6425,9 +8686,28 @@
                 "存储芯片",
                 "光伏概念",
                 "芯片概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "09:12",
+                "openTimes": 1,
+                "sealMoney": 41253369.53,
+                "maxSealMoney": 54335729.22,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "机器人概念+减速器",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "09:12",
+                "lastSealTime": null
+              }
             }
-          ]
+          ],
+          "buyingExBond": 52640721.09,
+          "stockCountExBond": 9
         },
         {
           "name": "示例游资13",
@@ -6438,6 +8718,7 @@
               "thscode": "600064.SH",
               "ticker": "600064",
               "name": "示例医药64",
+              "isBond": false,
               "change": 0.15,
               "netValue": 25745368.25,
               "netRate": 0.07821101,
@@ -6459,12 +8740,15 @@
                 "先进封装",
                 "光伏概念",
                 "猴痘概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600035.SH",
               "ticker": "600035",
               "name": "示例能源35",
+              "isBond": false,
               "change": 0.0998,
               "netValue": 57139293.62,
               "netRate": 0.10634764,
@@ -6484,12 +8768,18 @@
               "limitReason": null,
               "concepts": [
                 "国企改革"
-              ]
+              ],
+              "gameTag": {
+                "key": "hot_buy_org_sell",
+                "label": "游资接·机构砸"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "600070.SH",
               "ticker": "600070",
               "name": "示例科技70",
+              "isBond": false,
               "change": 0.1001,
               "netValue": 53829070.02,
               "netRate": 0.15682688,
@@ -6511,12 +8801,18 @@
                 "国企改革",
                 "存储芯片",
                 "数据中心"
-              ]
+              ],
+              "gameTag": {
+                "key": "org_buy_hot_sell",
+                "label": "机构买·游资砸"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "600062.SH",
               "ticker": "600062",
               "name": "示例材料62",
+              "isBond": false,
               "change": 0.1005,
               "netValue": 25951408.21,
               "netRate": 0.06453723,
@@ -6538,12 +8834,15 @@
                 "猴痘概念",
                 "光伏概念",
                 "人工智能"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600043.SH",
               "ticker": "600043",
               "name": "示例智能43",
+              "isBond": false,
               "change": 0.2,
               "netValue": 81750325.01,
               "netRate": 0.11229523,
@@ -6564,12 +8863,15 @@
               "concepts": [
                 "国企改革",
                 "先进封装"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600068.SH",
               "ticker": "600068",
               "name": "示例机械68",
+              "isBond": false,
               "change": 0.0998,
               "netValue": -4480037.12,
               "netRate": -0.02495046,
@@ -6591,12 +8893,18 @@
                 "机器人概念",
                 "预制菜",
                 "芯片概念"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "300042.SZ",
               "ticker": "300042",
               "name": "示例材料42",
+              "isBond": false,
               "change": 0.03,
               "netValue": 61370331.07,
               "netRate": 0.09587315,
@@ -6617,12 +8925,18 @@
               "concepts": [
                 "光伏概念",
                 "人工智能"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "300027.SZ",
               "ticker": "300027",
               "name": "示例传媒27",
+              "isBond": false,
               "change": -0.05,
               "netValue": 44276687.51,
               "netRate": 0.10020678,
@@ -6642,12 +8956,15 @@
               "limitReason": null,
               "concepts": [
                 "预制菜"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "300039.SZ",
               "ticker": "300039",
               "name": "示例化工39",
+              "isBond": false,
               "change": 0.2,
               "netValue": 42967288.69,
               "netRate": 0.12921945,
@@ -6669,9 +8986,16 @@
                 "存储芯片",
                 "芯片概念",
                 "国企改革"
-              ]
+              ],
+              "gameTag": {
+                "key": "hot_buy_org_sell",
+                "label": "游资接·机构砸"
+              },
+              "limitBoard": null
             }
-          ]
+          ],
+          "buyingExBond": 23444549.25,
+          "stockCountExBond": 9
         },
         {
           "name": "示例游资10",
@@ -6682,6 +9006,7 @@
               "thscode": "600029.SH",
               "ticker": "600029",
               "name": "示例化工29",
+              "isBond": false,
               "change": 0.1005,
               "netValue": 1692515.59,
               "netRate": 0.00360279,
@@ -6701,12 +9026,33 @@
               "limitReason": "国企改革+资产注入",
               "concepts": [
                 "猴痘概念"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "09:26",
+                "openTimes": 0,
+                "sealMoney": 81341853.29,
+                "maxSealMoney": 194099628.23,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "机器人概念+减速器",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "09:26",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "600011.SH",
               "ticker": "600011",
               "name": "示例电子11",
+              "isBond": false,
               "change": 0.15,
               "netValue": -19568780.49,
               "netRate": -0.0596956,
@@ -6728,12 +9074,30 @@
                 "芯片概念",
                 "低空经济",
                 "人工智能"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "10:16",
+                "openTimes": null,
+                "sealMoney": 452589041.33,
+                "maxSealMoney": 766406272.62,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "机器人概念+减速器",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "10:16",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "300036.SZ",
               "ticker": "300036",
               "name": "示例环保36",
+              "isBond": false,
               "change": 0.15,
               "netValue": 6957380.91,
               "netRate": 0.02759994,
@@ -6753,12 +9117,15 @@
               "limitReason": null,
               "concepts": [
                 "芯片概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "300051.SZ",
               "ticker": "300051",
               "name": "示例电子51",
+              "isBond": false,
               "change": 0.0998,
               "netValue": 37481828.68,
               "netRate": 0.10124858,
@@ -6778,12 +9145,15 @@
               "limitReason": null,
               "concepts": [
                 "数据中心"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600016.SH",
               "ticker": "600016",
               "name": "示例环保16",
+              "isBond": false,
               "change": 0.1005,
               "netValue": 10798736.48,
               "netRate": 0.02904825,
@@ -6803,12 +9173,33 @@
               "limitReason": null,
               "concepts": [
                 "光伏概念"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "09:20",
+                "openTimes": 0,
+                "sealMoney": 166666923.2,
+                "maxSealMoney": 306071394.84,
+                "continueDayText": "3连板",
+                "continueDayCnt": 3,
+                "limitUpReason": "芯片概念+先进封装",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "09:20",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "600040.SH",
               "ticker": "600040",
               "name": "示例科技40",
+              "isBond": false,
               "change": 0.2,
               "netValue": -20732916.46,
               "netRate": -0.0842938,
@@ -6828,9 +9219,16 @@
               "limitReason": "芯片概念+先进封装",
               "concepts": [
                 "芯片概念"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_buy",
+                "label": "机构游资共振"
+              },
+              "limitBoard": null
             }
-          ]
+          ],
+          "buyingExBond": 14518213.9,
+          "stockCountExBond": 6
         },
         {
           "name": "示例游资06",
@@ -6841,6 +9239,7 @@
               "thscode": "600047.SH",
               "ticker": "600047",
               "name": "示例传媒47",
+              "isBond": false,
               "change": 0.08,
               "netValue": -4905831.08,
               "netRate": -0.01828714,
@@ -6860,12 +9259,15 @@
               "limitReason": "国企改革+资产注入",
               "concepts": [
                 "先进封装"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             },
             {
               "thscode": "600041.SH",
               "ticker": "600041",
               "name": "示例电子41",
+              "isBond": false,
               "change": 0.08,
               "netValue": 40566880.57,
               "netRate": 0.06187491,
@@ -6887,9 +9289,13 @@
                 "先进封装",
                 "低空经济",
                 "锂电池"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             }
-          ]
+          ],
+          "buyingExBond": 6531697.52,
+          "stockCountExBond": 2
         },
         {
           "name": "示例游资03",
@@ -6900,6 +9306,7 @@
               "thscode": "300006.SZ",
               "ticker": "300006",
               "name": "示例环保06",
+              "isBond": false,
               "change": 0.1005,
               "netValue": -48603404.04,
               "netRate": -0.09130663,
@@ -6919,12 +9326,30 @@
               "limitReason": null,
               "concepts": [
                 "人工智能"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "10:13",
+                "openTimes": null,
+                "sealMoney": 334549816.13,
+                "maxSealMoney": 424929101.83,
+                "continueDayText": "首板",
+                "continueDayCnt": 1,
+                "limitUpReason": "机器人概念+减速器",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "10:13",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "600002.SH",
               "ticker": "600002",
               "name": "示例材料02",
+              "isBond": false,
               "change": 0.0998,
               "netValue": 158364164.18,
               "netRate": 0.15447068,
@@ -6945,12 +9370,30 @@
               "concepts": [
                 "预制菜",
                 "存储芯片"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": {
+                "status": "limitUp",
+                "limitUpTime": "10:10",
+                "openTimes": null,
+                "sealMoney": 281571288.48,
+                "maxSealMoney": 469350116.64,
+                "continueDayText": "2连板",
+                "continueDayCnt": 2,
+                "limitUpReason": "低空经济+飞行汽车",
+                "isSt": false,
+                "isNew": false,
+                "turnoverRatioPct": null,
+                "turnover": null,
+                "firstSealTime": "10:10",
+                "lastSealTime": null
+              }
             },
             {
               "thscode": "600059.SH",
               "ticker": "600059",
               "name": "示例化工59",
+              "isBond": false,
               "change": 0.03,
               "netValue": 55394357.04,
               "netRate": 0.07568021,
@@ -6971,12 +9414,18 @@
               "concepts": [
                 "数据中心",
                 "先进封装"
-              ]
+              ],
+              "gameTag": {
+                "key": "org_buy_hot_sell",
+                "label": "机构买·游资砸"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "300039.SZ",
               "ticker": "300039",
               "name": "示例化工39",
+              "isBond": false,
               "change": 0.2,
               "netValue": 42967288.69,
               "netRate": 0.12921945,
@@ -6998,12 +9447,18 @@
                 "存储芯片",
                 "芯片概念",
                 "国企改革"
-              ]
+              ],
+              "gameTag": {
+                "key": "hot_buy_org_sell",
+                "label": "游资接·机构砸"
+              },
+              "limitBoard": null
             },
             {
               "thscode": "600064.SH",
               "ticker": "600064",
               "name": "示例医药64",
+              "isBond": false,
               "change": 0.15,
               "netValue": 25745368.25,
               "netRate": 0.07821101,
@@ -7025,9 +9480,13 @@
                 "先进封装",
                 "光伏概念",
                 "猴痘概念"
-              ]
+              ],
+              "gameTag": null,
+              "limitBoard": null
             }
-          ]
+          ],
+          "buyingExBond": 2492554.66,
+          "stockCountExBond": 5
         },
         {
           "name": "示例游资04",
@@ -7038,6 +9497,7 @@
               "thscode": "300012.SZ",
               "ticker": "300012",
               "name": "示例材料12",
+              "isBond": false,
               "change": 0.05,
               "netValue": 124051676.3,
               "netRate": 0.1388434,
@@ -7059,9 +9519,31 @@
                 "光伏概念",
                 "机器人概念",
                 "先进封装"
-              ]
+              ],
+              "gameTag": {
+                "key": "resonance_sell",
+                "label": "机构游资共振卖出"
+              },
+              "limitBoard": {
+                "status": "limitBreak",
+                "limitUpTime": null,
+                "openTimes": 1,
+                "sealMoney": null,
+                "maxSealMoney": null,
+                "continueDayText": null,
+                "continueDayCnt": null,
+                "limitUpReason": null,
+                "isSt": null,
+                "isNew": null,
+                "turnoverRatioPct": 9.8192,
+                "turnover": 893464676.83,
+                "firstSealTime": "09:48",
+                "lastSealTime": "14:12"
+              }
             }
-          ]
+          ],
+          "buyingExBond": -4992475.51,
+          "stockCountExBond": 1
         }
       ]
     }

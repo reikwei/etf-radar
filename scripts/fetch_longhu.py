@@ -37,6 +37,7 @@ if str(SCRIPT_DIR) not in sys.path:
 import calc_longhu as L  # noqa: E402
 import etf_universe as U  # noqa: E402
 from fetch_etf import (  # noqa: E402
+    BEIJING,
     ensure_trading_days,
     iso,
     load_json,
@@ -95,23 +96,194 @@ def resolve_target_date(
     return today, "今日（force，交易日历不可用）"
 
 
-def build_payload(trade_date: str, now: datetime, boards_raw: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
-    """把三份榜单原始响应组装为 longhu.json 结构。"""
+def build_payload(
+    trade_date: str,
+    now: datetime,
+    boards_raw: Dict[str, Dict[str, Any]],
+    pools_raw: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """把三份榜单 + 涨跌停池/情绪统计组装为 longhu.json 结构。"""
+    pools = pools_raw or {}
+    up_items = pools.get("limit_up") or []
+    break_items = pools.get("limit_break") or []
+    down_items = pools.get("limit_down") or []
+
     boards = L.build_boards(
         boards_raw["all"].get("stock_items") or [],
         boards_raw["org"].get("stock_items") or [],
         boards_raw["hot_money"].get("hot_money_items") or [],
     )
-    summary = L.build_summary(boards)
+    limit_board = L.build_limit_board(up_items, break_items, down_items)
+    L.enrich_boards(boards, limit_board)
+
+    summary = L.build_summary(boards, exclude_bond=False)
+    summary_ex_bond = L.build_summary(boards, exclude_bond=True)
+    sentiment = L.build_sentiment(pools.get("statistics"), up_items, break_items, down_items)
     return {
         "schemaVersion": 1,
         "generatedAt": iso(now),
         "tradeDate": trade_date,
         "isMock": False,
         "source": "ths-fuyao",
+        "sentiment": sentiment,
         "summary": summary,
+        "summaryExBond": summary_ex_bond,
         "boards": boards,
     }
+
+
+def date_ms_of(trade_date: str) -> int:
+    """交易日 yyyy-MM-dd（Asia/Shanghai 零点）→ 毫秒时间戳（涨跌停池接口的 date_ms 参数）。"""
+    dt = datetime.strptime(trade_date, "%Y-%m-%d").replace(tzinfo=BEIJING)
+    return int(dt.timestamp() * 1000)
+
+
+def fetch_pool_items(client: ThsClient, method_name: str, date_ms: int) -> List[Dict[str, Any]]:
+    """抓取涨停 / 炸板 / 跌停池全部分页（单页最多 200 条）。"""
+    method = getattr(client, method_name)
+    first = method(date_ms, page=1, size=U.LONGHU_POOL_PAGE_SIZE)
+    items: List[Dict[str, Any]] = list(first.get("item") or [])
+    pages = int((first.get("pagination") or {}).get("pages") or 1)
+    for page in range(2, pages + 1):
+        more = method(date_ms, page=page, size=U.LONGHU_POOL_PAGE_SIZE)
+        items.extend(more.get("item") or [])
+    return items
+
+
+def fetch_pools(client: ThsClient, trade_date: str) -> Dict[str, Any]:
+    """抓涨跌停/炸板池与涨停统计；单个失败不阻塞龙虎榜主体（情绪统计由三池数量兜底）。"""
+    date_ms = date_ms_of(trade_date)
+    pools: Dict[str, Any] = {"limit_up": [], "limit_break": [], "limit_down": [], "statistics": {}}
+    for key, method_name in (
+        ("limit_up", "limit_up_pool"),
+        ("limit_break", "limit_break_pool"),
+        ("limit_down", "limit_down_pool"),
+    ):
+        try:
+            pools[key] = fetch_pool_items(client, method_name, date_ms)
+        except ThsApiError as exc:
+            print(f"  ! {key} 获取失败（{exc}），该池按空处理")
+    try:
+        pools["statistics"] = client.limit_up_statistics(date_ms)
+    except ThsApiError as exc:
+        print(f"  ! limit-up-statistics 获取失败（{exc}），情绪统计由三池数量兜底")
+    return pools
+
+
+def fetch_boards_raw(client: ThsClient, trade_date: str) -> Dict[str, Dict[str, Any]]:
+    """抓 全部榜 / 机构榜 / 游资榜 三份原始响应。"""
+    boards_raw: Dict[str, Dict[str, Any]] = {}
+    for board_type in U.LONGHU_BOARD_TYPES:
+        boards_raw[board_type] = client.dragon_tiger_list(board_type, trade_date)
+    return boards_raw
+
+
+def fetch_summary_entry(client: ThsClient, trade_date: str) -> Dict[str, Any]:
+    """历史走势回补：只抓三榜生成 summary 条目（3 个请求，不含涨跌停池）。"""
+    boards_raw = fetch_boards_raw(client, trade_date)
+    boards = L.build_boards(
+        boards_raw["all"].get("stock_items") or [],
+        boards_raw["org"].get("stock_items") or [],
+        boards_raw["hot_money"].get("hot_money_items") or [],
+    )
+    return L.history_entry_from_boards(trade_date, boards)
+
+
+def fetch_full_payload(client: ThsClient, trade_date: str, now: datetime) -> Dict[str, Any]:
+    """历史明细回补：抓三榜 + 涨跌停池 + 统计，生成完整 payload（约 7 个请求）。"""
+    boards_raw = fetch_boards_raw(client, trade_date)
+    pools_raw = fetch_pools(client, trade_date)
+    return build_payload(trade_date, now, boards_raw, pools_raw)
+
+
+def load_history(data_dir: Path) -> List[Dict[str, Any]]:
+    history = load_json(data_dir / "longhu_history.json", None)
+    if isinstance(history, dict) and isinstance(history.get("days"), list):
+        return history["days"]
+    return []
+
+
+def list_detail_dates(data_dir: Path) -> List[str]:
+    archive_dir = data_dir / "longhu"
+    if not archive_dir.is_dir():
+        return []
+    return sorted(p.stem for p in archive_dir.glob("*.json") if len(p.stem) == 10)
+
+
+def cleanup_archives(data_dir: Path, keep: int = U.LONGHU_DETAIL_KEEP_DAYS) -> None:
+    archive_dir = data_dir / "longhu"
+    if not archive_dir.is_dir():
+        return
+    files = sorted(archive_dir.glob("*.json"), key=lambda p: p.stem)
+    if len(files) > keep:
+        for path in files[: len(files) - keep]:
+            try:
+                path.unlink()
+                print(f"  清理过期龙虎榜明细：{path.name}")
+            except OSError:
+                pass
+
+
+def save_history(data_dir: Path, now: datetime, days: List[Dict[str, Any]]) -> None:
+    trimmed = days[-U.LONGHU_HISTORY_DAYS:] if U.LONGHU_HISTORY_DAYS > 0 else days
+    save_json(data_dir / "longhu_history.json", {
+        "schemaVersion": 1,
+        "updatedAt": iso(now),
+        "days": trimmed,
+        "detailDates": list_detail_dates(data_dir),
+    })
+
+
+def backfill_history(
+    client: ThsClient,
+    data_dir: Path,
+    now: datetime,
+    actual_trade_date: str,
+    calendar_days: Optional[List[str]],
+    history_days: List[Dict[str, Any]],
+    history_count: int,
+    detail_count: int,
+    force_refresh_detail: bool = False,
+) -> List[Dict[str, Any]]:
+    """按需回补历史 summary 与历史明细归档（仅显式传 --backfill-* 时触发，正常 cron 不产生额外请求）。"""
+    if not calendar_days:
+        return history_days
+    end_compact = actual_trade_date.replace("-", "")
+
+    if history_count > 0:
+        existing = {str(d.get("tradeDate") or "") for d in history_days}
+        for compact in L.pick_recent_trading_days(calendar_days, end_compact, history_count):
+            day = f"{compact[:4]}-{compact[4:6]}-{compact[6:]}"
+            if day == actual_trade_date or day in existing:
+                continue
+            try:
+                entry = fetch_summary_entry(client, day)
+                history_days = L.upsert_history_day(history_days, entry)
+                existing.add(day)
+                print(
+                    f"    history 回补 {day}：stockCount={entry.get('stockCount')} "
+                    f"totalNet={L.to_yi(entry.get('totalNet'))} 亿"
+                )
+            except ThsApiError as exc:
+                print(f"    ! history 回补 {day} 失败：{exc}")
+
+    if detail_count > 0:
+        for compact in L.pick_recent_trading_days(calendar_days, end_compact, detail_count + 1):
+            day = f"{compact[:4]}-{compact[4:6]}-{compact[6:]}"
+            if day == actual_trade_date:
+                continue
+            archive = data_dir / "longhu" / f"{day}.json"
+            if archive.exists() and not force_refresh_detail:
+                continue
+            try:
+                full = fetch_full_payload(client, day, now)
+                save_json(archive, full)
+                history_days = L.upsert_history_day(history_days, L.history_entry_from_payload(full))
+                print(f"    detail 回补 {day}：stockCount={full['summary'].get('stockCount')}")
+            except ThsApiError as exc:
+                print(f"    ! detail 回补 {day} 失败：{exc}")
+        cleanup_archives(data_dir)
+    return history_days
 
 
 def parse_args() -> argparse.Namespace:
@@ -126,6 +298,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--force", action="store_true", help="忽略非交易日 / 16:00 发布时间限制（本地联调）")
     parser.add_argument("--dry-run", action="store_true", help="只抓取与计算，不写任何文件")
     parser.add_argument("--refresh-calendar", action="store_true", help="强制刷新交易日历缓存")
+    parser.add_argument(
+        "--backfill-history", type=int, default=0,
+        help="历史走势回补：补齐最近 N 个交易日的 summary（每缺一天 +3 请求）",
+    )
+    parser.add_argument(
+        "--backfill-detail", type=int, default=0,
+        help="历史明细回补：补齐最近 N 个交易日的完整归档 longhu/<date>.json（每缺一天约 +7 请求）",
+    )
+    parser.add_argument("--force-refresh-detail", action="store_true", help="历史明细回补时覆盖已存在的归档")
     return parser.parse_args()
 
 
@@ -160,8 +341,8 @@ def main() -> int:
     )
 
     try:
-        days = ensure_trading_days(client, data_dir, now, refresh=args.refresh_calendar)
-        target, reason = resolve_target_date(now, days, args.date, args.force)
+        calendar_days = ensure_trading_days(client, data_dir, now, refresh=args.refresh_calendar)
+        target, reason = resolve_target_date(now, calendar_days, args.date, args.force)
         if not target:
             print(f"  {reason}")
             return 0
@@ -189,7 +370,15 @@ def main() -> int:
 
         # 以全部榜接口返回的 trade_date 为准
         actual_trade_date = boards_raw["all"].get("trade_date") or target
-        latest = build_payload(actual_trade_date, now, boards_raw)
+
+        # 涨跌停 / 炸板池 + 涨停统计（失败不阻塞龙虎榜主体）
+        pools_raw = fetch_pools(client, actual_trade_date)
+        stats = pools_raw.get("statistics") or {}
+        print(
+            f"  涨跌停池：涨停 {len(pools_raw['limit_up'])} / 炸板 {len(pools_raw['limit_break'])} / "
+            f"跌停 {len(pools_raw['limit_down'])}；封板率 {stats.get('seal_rate')}"
+        )
+        latest = build_payload(actual_trade_date, now, boards_raw, pools_raw)
 
         ready, message = L.evaluate_readiness(
             latest["summary"]["stockCount"], actual_trade_date, now.strftime("%Y-%m-%d"), now.hour
@@ -201,6 +390,14 @@ def main() -> int:
 
         if not args.dry_run:
             save_json(data_dir / "longhu.json", latest)
+            save_json(data_dir / "longhu" / f"{actual_trade_date}.json", latest)
+            cleanup_archives(data_dir)
+            history_days = L.upsert_history_day(load_history(data_dir), L.history_entry_from_payload(latest))
+            history_days = backfill_history(
+                client, data_dir, now, actual_trade_date, calendar_days, history_days,
+                args.backfill_history, args.backfill_detail, args.force_refresh_detail,
+            )
+            save_history(data_dir, now, history_days)
         write_status(True, "ok", actual_trade_date)
 
         summary = latest["summary"]
