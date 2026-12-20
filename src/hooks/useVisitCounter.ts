@@ -18,7 +18,7 @@ const TIMEOUT_MS = 6000;
  */
 export const VISIT_COUNTER_BASE = {
   sitePv: 10000,
-  siteUv: 3000,
+  siteUv: 15,
   pagePv: 10000,
 } as const;
 
