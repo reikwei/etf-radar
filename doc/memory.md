@@ -46,6 +46,13 @@
 - **解决方案**：`compute_radar` 对空 `items` 提前返回全 0 + 低迷；测试用 0.726 或 `assertAlmostEqual`。
 - **涉及文件**：`scripts/calc_indicators.py`、`scripts/tests/test_calc.py`。
 
+### [GitHub 上线] 首次推送未触发 Actions、Pages 需手动开启、自定义域名配置
+- **现象**：`push_git.bat` 推送成功（`* [new branch] main -> main`，71 objects），但 Actions 运行数为 0、`has_pages=false`、`reikwei.github.io/etf-radar/` 404。
+- **根因**：新仓库首次推送未生成 workflow run；Pages 必须在 `Settings → Pages → Source` 手动选 `GitHub Actions`（不要点建议模板 Jekyll/Static HTML 的 Configure，会另建官方 workflow 冲突）；配置自定义域名后 `github.io/<repo>` 不再服务。
+- **解决方案**：Actions 手动 Run workflow：`update-data`（休市日填 `force=true`）→ 自动创建 `data` 分支；`deploy-pages` → 发布。自定义域名在 Pages 页填 `etf.lq.hk`，DNS 用 4 条 A 记录 `185.199.108~111.153`，HTTPS 正常；上线地址 `https://etf.lq.hk/`。
+- **已验证**：GitHub 海外 Runner 可正常访问 `fuyao.aicubes.cn`（`update-data` 首次运行 success，`data/latest.json` 为真实数据 `isMock:false`、`source:ths-fuyao`）；线上页面已成功拉取 `raw.githubusercontent.com/reikwei/etf-radar/data`。
+- **涉及文件**：`.github/workflows/update-data.yml`、`.github/workflows/deploy-pages.yml`、`README.md`。
+
 ### [前端渲染] 仪表盘分数被指针穿过；本地真实数据被标 Mock
 - **现象**：ECharts gauge 的 `detail` 与指针重叠；把真实 `latest.json` 放入 `public/data` 仍显示“演示数据（Mock）”。
 - **根因**：`detail` 位于圆心上方与指针路径重叠；`dataSource.ts` 回退分支强行 `isMock: true`。

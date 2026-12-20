@@ -94,7 +94,7 @@ python -m unittest discover -s scripts/tests -v
 
 ## 四、部署到 GitHub Pages（一次性配置）
 
-> 本项目实际仓库：`reikwei/etf-radar`，部署后页面地址：`https://reikwei.github.io/etf-radar/` 。
+> 本项目实际仓库：`reikwei/etf-radar`，已上线地址：`https://etf.lq.hk/`（GitHub Pages 自定义域名；DNS 为 4 条 A 记录指向 `185.199.108.153 / 185.199.109.153 / 185.199.110.153 / 185.199.111.153`。配置自定义域名后 `reikwei.github.io/etf-radar/` 不再提供服务）。
 
 1. **推送本目录到 `main` 分支**（默认分支使用 `main`；`master` 也可，部署工作流两者都监听）。
 
@@ -111,7 +111,7 @@ python -m unittest discover -s scripts/tests -v
 
 2. **添加 API Key Secret**：仓库 `Settings → Secrets and variables → Actions → New repository secret`，Name 填 `THS_API_KEY`，Value 填同花顺 API Key。
 
-3. **开启 Pages**：仓库 `Settings → Pages → Build and deployment → Source` 选择 **GitHub Actions**（不是 Deploy from a branch）。随后 `deploy-pages.yml` 会自动构建并发布，页面地址为 `https://reikwei.github.io/etf-radar/`。
+3. **开启 Pages**：仓库 `Settings → Pages → Build and deployment → Source` 选择 **GitHub Actions**（不是 Deploy from a branch；页面里出现的 Jekyll / Static HTML 建议模板**不要点 Configure**，否则会另建官方 workflow 与 `deploy-pages.yml` 冲突）。需要自定义域名时在同一页 `Custom domain` 填 `etf.lq.hk` 并保存，然后在 DNS 服务商添加 4 条 A 记录指向上述 GitHub Pages IP，等待校验通过并勾选 Enforce HTTPS。
 
 4. **首次手动触发数据抓取**：`Actions → update-data → Run workflow`（非交易时段测试可把 `force` 填 `true`）。成功后会自动创建 `data` 分支并写入 `latest.json`；前端每 60 秒轮询即可看到真实数据（顶部「演示数据（Mock）」标识消失）。这一步同时也验证 GitHub Actions 海外 Runner 能否访问 `fuyao.aicubes.cn`，若失败请按「七、已知限制与排查」处理。
 
