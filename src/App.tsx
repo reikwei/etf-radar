@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Loader2, TriangleAlert } from 'lucide-react';
+import { Eye, Loader2, TriangleAlert } from 'lucide-react';
 import BroadIndexDonut from './components/BroadIndexDonut';
 import EtfRankingTable from './components/EtfRankingTable';
 import GroupCards from './components/GroupCards';
@@ -8,6 +8,7 @@ import RadarGauge from './components/RadarGauge';
 import SummaryCards from './components/SummaryCards';
 import VolumeSurgeChart from './components/VolumeSurgeChart';
 import { useLatestData } from './hooks/useLatestData';
+import { useVisitCounter } from './hooks/useVisitCounter';
 
 function LoadingScreen() {
   return (
@@ -41,6 +42,7 @@ function ErrorScreen({ error, onRetry }: { error: string | null; onRetry: () => 
 
 export default function App() {
   const { data, loading, refreshing, error, refresh } = useLatestData();
+  const visit = useVisitCounter();
 
   // 交易时段内数据超过 15 分钟未更新 → 提示可能非最新
   const stale = useMemo(() => {
@@ -94,9 +96,37 @@ export default function App() {
         </main>
 
         <footer className="px-2 pb-2 text-center text-[11px] leading-relaxed text-ink-400">
-          数据来源：同花顺金融数据 API（场内基金行情快照 + 长期历史日线）· 交易时段每 5
-          分钟由 GitHub Actions 抓取并写入最新快照 · 预估净申购为估算模型，非官方申赎数据 ·
-          本页面仅用于个人学习与研究，不构成任何投资建议
+          <div>
+            数据来源：同花顺金融数据 API（场内基金行情快照 + 长期历史日线）· 交易时段每 5
+            分钟由 GitHub Actions 抓取并写入最新快照 · 预估净申购为估算模型，非官方申赎数据 ·
+            本页面仅用于个人学习与研究，不构成任何投资建议
+          </div>
+          {visit.sitePv !== null && (
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[11px] text-ink-400">
+              <Eye size={12} className="text-ink-300" />
+              <span>本站总访问</span>
+              <span className="tabular font-medium text-ink-500">
+                {visit.sitePv.toLocaleString('zh-CN')}
+              </span>
+              <span>次</span>
+              <span className="mx-1 text-ink-300">·</span>
+              <span>访客</span>
+              <span className="tabular font-medium text-ink-500">
+                {(visit.siteUv ?? 0).toLocaleString('zh-CN')}
+              </span>
+              <span>人</span>
+              {visit.pagePv !== null && (
+                <>
+                  <span className="mx-1 text-ink-300">·</span>
+                  <span>本页访问</span>
+                  <span className="tabular font-medium text-ink-500">
+                    {visit.pagePv.toLocaleString('zh-CN')}
+                  </span>
+                  <span>次</span>
+                </>
+              )}
+            </div>
+          )}
         </footer>
       </div>
     </div>

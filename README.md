@@ -187,6 +187,7 @@ python -m unittest discover -s scripts/tests -v
 | 页面数据偏旧 | `raw.githubusercontent.com` 有约 5 分钟 CDN 缓存（已用 `?v=` 规避）；浏览器端每 60 秒轮询一次 |
 | 首日 Sparkline 点很少 | 分时走势来自面板自己的 5 分钟采样，上线第一天只有当天采样点，之后逐日完整 |
 | 交易日判断错误 | 删除 `data` 分支里的 `trading_days.json` 重新运行，或手动执行 `Run workflow` 勾选 `force` 刷新 |
+| 页脚访问计数器不显示 | 计数器由第三方「不蒜子」（`busuanzi.ibruce.info`）按域名统计，需要浏览器可访问外网；第三方不可用/超时时自动隐藏，不影响页面其它功能；`localhost` 开发环境不发送请求 |
 
 **数据说明**：`latest.json` 中带 `isMock: true` 表示随站点打包的演示数据；真实数据 `isMock: false`，`source: "ths-fuyao"`。`预估净申购` 为估算模型结果，**不是**官方申赎数据；官方净流入/分时接口目前仅同花顺 AI 客户端提供。
 

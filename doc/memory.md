@@ -91,6 +91,11 @@
 - **适用场景**：静态站点 + 定时数据更新的零服务器方案。
 - **注意事项**：`update-data` 需要仓库 Secret `THS_API_KEY` 与 `contents: write`；`deploy-pages` 需要 Pages Source 设为 GitHub Actions。
 
+### 页脚访问计数器（不蒜子 JSONP）
+- **位置/调用方式**：`src/hooks/useVisitCounter.ts` 的 `useVisitCounter()`；`App.tsx` 页脚渲染 `sitePv / siteUv / pagePv`；请求 `https://busuanzi.ibruce.info/busuanzi?jsonpCallback=<随机名>`。
+- **适用场景**：GitHub Pages 等纯静态站展示“本站总访问 / 访客 / 本页访问”，不引入官方 `busuanzi.pure.mini.js`（它直接按 id 写 DOM）。
+- **注意事项**：必须等 React 页脚挂载后再发 JSONP（官方脚本回调常早于 SPA 首屏挂载，数字填不进去）；`referrerPolicy='no-referrer-when-downgrade'` 带 Referer 按域名归类；6s 超时/失败静默隐藏；`localhost/127.0.0.1` 跳过不发请求；StrictMode 开发态会双发请求（生产不受影响）。
+
 ## 三、架构决策与约束备忘（Key Decisions）
 
 - **零服务器架构**：GitHub Actions 抓取 + GitHub Pages 前端 + `data` 孤儿分支（单 commit amend+force）。不采用每 5 分钟新 commit（历史膨胀）；不采用前端直连行情源（CORS、密钥泄露、限流）。
