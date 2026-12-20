@@ -1,0 +1,92 @@
+name: update-data
+
+# 交易时段每 5 分钟抓取同花顺行情并更新 data 分支（UTC = 北京时间 - 8h）
+# 北京时间 09:30-11:30 → UTC 01:30-03:30；13:00-15:00 → UTC 05:00-07:00
+on:
+  schedule:
+    - cron: '30,35,40,45,50,55 1 * * 1-5'   # 09:30-09:55
+    - cron: '*/5 2 * * 1-5'                  # 10:00-10:55
+    - cron: '0,5,10,15,20,25,30 3 * * 1-5'   # 11:00-11:30
+    - cron: '*/5 5-6 * * 1-5'                # 13:00-14:55
+    - cron: '0 7 * * 1-5'                    # 15:00 收盘快照
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '忽略交易时段限制（调试用）'
+        required: false
+        default: 'false'
+      dry_run:
+        description: '只计算不写入（调试用）'
+        required: false
+        default: 'false'
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout main（脚本）
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Checkout data 分支到 data-branch/（不存在则初始化孤儿分支）
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch --no-tags origin data
+            git worktree add --detach data-branch origin/data
+            cd data-branch
+            git checkout -B data
+          else
+            echo "data 分支不存在，初始化孤儿分支"
+            git worktree add --detach data-branch
+            cd data-branch
+            git checkout --orphan data
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+
+      - name: Fetch & compute
+        id: fetch
+        env:
+          THS_API_KEY: ${{ secrets.THS_API_KEY }}
+          FORCE_FLAG: ${{ inputs.force == 'true' && '--force' || '' }}
+          DRY_RUN_FLAG: ${{ inputs.dry_run == 'true' && '--dry-run' || '' }}
+        run: |
+          set -euo pipefail
+          python scripts/fetch_etf.py --data-dir data-branch $FORCE_FLAG $DRY_RUN_FLAG
+
+      # 即使抓取失败，也把 fetch_status.json 推到 data 分支便于排查（latest.json 保持上次成功数据）
+      - name: Commit & push data 分支（amend + force，保持单提交）
+        if: ${{ always() && steps.fetch.outcome != 'skipped' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run == 'true') }}
+        run: |
+          set -euo pipefail
+          cd data-branch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "数据无变化，跳过提交"
+            exit 0
+          fi
+          MSG="data: $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M') snapshot"
+          if git rev-parse --verify HEAD >/dev/null 2>&1; then
+            git commit --amend -m "$MSG"
+          else
+            git commit -m "$MSG"
+          fi
+          git push --force origin HEAD:data

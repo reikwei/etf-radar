@@ -1,0 +1,192 @@
+# 宽基 ETF 资金实时监控面板
+
+一个零服务器成本的「宽基 ETF 资金实时监控」看板：**GitHub Actions** 在 A 股交易时段每 5 分钟抓取同花顺开放 API 行情 → Python 计算指标并写入 `data` 分支的 `latest.json` → **GitHub Pages** 托管的静态前端（Vite + React + TypeScript + Tailwind + ECharts）读取并渲染。
+
+> 复刻自参考视频中的「国家队 ETF 动向监控面板」6 大模块：动向雷达 0–100 分、9 大宽基资金分布双环形图、盘中爆量 vs 20 日均线、25 只核心宽基 ETF 实时排行（含内联 Sparkline 与三级爆量徽章）、分组速览卡片。支持 PC 与移动端响应式。
+
+---
+
+## 一、架构
+
+```
+                   ┌────────────────────── GitHub 仓库（公开） ──────────────────────┐
+ 定时 09:30-11:30  │  main 分支                    data 分支（孤儿分支，恒定 1 个 commit）│
+ 13:00-15:00 每5分 │  ├─ src/ 前端源码              ├─ latest.json       最新快照        │
+ ┌───────────────► │  ├─ scripts/ Python 脚本       ├─ history.json      20日历史（每日）│
+ │ update-data.yml │  ├─ .github/workflows/        ├─ trading_days.json 交易日历缓存   │
+ │                 │  └─ package.json 等           ├─ intraday/YYYY-MM-DD.json 当日采样 │
+ │                 │        │ push                 └─ fetch_status.json 最近一次抓取状态 │
+ │                 │        ▼                                      ▲                   │
+ │                 │  deploy-pages.yml ──► GitHub Pages（前端静态站点）                 │
+ │                 │        │ fetch latest.json?v=时间戳（每 60s 轮询）                 │
+ │                 └────────┼──────────────────────────────────────┼───────────────────┘
+ │  同花顺开放 API           │ 用户浏览器                           │
+ └── https://fuyao.aicubes.cn（scripts/fetch_etf.py 用 X-api-key，Key 仅存 GitHub Secrets）
+```
+
+**为什么这样设计**
+
+- API Key 只存在 GitHub Secrets（`THS_API_KEY`），前端永远是纯静态页面，不暴露密钥。
+- 每 5 分钟打包一个 commit 会让仓库历史膨胀，因此 `data` 分支每次 `commit --amend` + `git push --force`，永远只有 1 个 commit。
+- 前端用 `https://raw.githubusercontent.com/<owner>/<repo>/data/latest.json?v=<时间戳>` 读取（raw 域名带 `Access-Control-Allow-Origin: *`，`?v=` 绕过约 5 分钟的 CDN 缓存）；远端不可用时自动回退到随站点打包的 Mock 数据。
+- 抓取失败 / 非交易日 / 非交易时段不会覆盖 `latest.json`，页面顶部会按数据时间提示「可能非最新」。
+
+---
+
+## 二、同花顺开放 API 使用说明
+
+| 能力 | 接口 | 状态 | 用途 |
+|---|---|---|---|
+| 场内基金行情快照（≤100 个代码） | `GET /api/fund/market/snapshot?thscode=...` | ✅ 开放 | 25 只 ETF 一次批量：最新价、涨跌幅、成交量、成交额、日内高低 |
+| 场内基金批量历史日线（≤10 个代码） | `GET /api/fund/market/historical-batch` | ✅ 开放 | 20 日均成交额、5 日均量（量比基准），每日缓存一次（3 次请求） |
+| 指数行情快照 | `GET /api/a-share-index/prices/snapshot?thscodes=000001.SH` | ✅ 开放 | 顶部「上证指数」点位与涨跌幅 |
+| 交易日历 | `GET /api/a-share/calendar/trading-days` | ✅ 开放 | 节假日休市判断 |
+| 标的检索 | `GET /api/meta/tickers/search?q=510300&asset_type=fund-etf` | ✅ 开放 | 校验 25 只 ETF 代码与中文名 |
+| 单日分时 / 1 分钟高频 | `/api/a-share/high-frequency/*` | ❌ 仅同花顺 AI 客户端 | **日内迷你走势与 5 分钟爆量由面板自己每 5 分钟采样累积** |
+| 宽基 ETF 申购净流入 | `/api/fund/etf-flow/net-inflow-historical` | ❌ 仅同花顺 AI 客户端（T+1） | **"预估净申购"采用估算模型，UI 明确标注为估算** |
+
+- Base URL：`https://fuyao.aicubes.cn`；请求头 `X-api-key: <key>`（同花顺账号登录文档站 →「API Key 管理」创建）。
+- 限流：HTTP 429 / `code=4001`，`message` 为 `rate_limited`（退避重试）或 `daily_limited`（当日停止重试，保留旧数据）。
+- 每次定时任务只打 **2 个接口**（ETF 快照 + 指数快照）+ 每日一次的历史（3 次）与日历（1 次），约 100 次请求/天。
+
+---
+
+## 三、快速开始（本地）
+
+环境：Node ≥ 18（开发用 24）、Python ≥ 3.11。
+
+```bash
+# 1. 前端依赖
+npm install
+
+# 2. 生成演示用 Mock 数据（public/data/latest.json，固定随机种子，不联网）
+npm run mock
+
+# 3. 启动本地开发（读取 Mock 数据）
+npm run dev            # http://127.0.0.1:5173
+
+# 4. 生产构建（TypeScript 严格检查 + 打包到 dist/）
+npm run build
+npm run preview        # http://127.0.0.1:4173
+```
+
+### 接入真实 API（本地联调）
+
+```bash
+# 0) 配置 API Key（.env 已被 .gitignore 忽略）
+cp .env.example .env   # 编辑 .env：THS_API_KEY=<你的 key>
+
+# 1) 阶段 0：探测 Key、25 只 ETF 代码/名称与各接口可用性
+python scripts/probe_api.py
+
+# 2) 抓取真实数据到本地数据目录 .local-data/（非交易时段加 --force 调试）
+python scripts/fetch_etf.py --data-dir .local-data --force
+python scripts/fetch_etf.py --data-dir .local-data --force --dry-run   # 只计算不写文件
+
+# 3) 用本地真实数据预览前端
+$env:VITE_DATA_BASE_URL = ''   # PowerShell；或临时把 .local-data/latest.json 复制到 public/data/ 后 npm run dev
+
+# 4) 单元测试（33 个用例，覆盖时段、爆量、雷达、汇总与采样累计）
+python -m unittest discover -s scripts/tests -v
+```
+
+---
+
+## 四、部署到 GitHub Pages（一次性配置）
+
+1. **创建公开仓库并推送本目录**（默认分支使用 `main`；`master` 也可，部署工作流两者都监听）：
+
+   ```bash
+   git init
+   git add -A
+   git commit -m "feat: 宽基 ETF 资金实时监控面板"
+   git branch -M main
+   git remote add origin https://github.com/<owner>/<repo>.git
+   git push -u origin main
+   ```
+
+2. **添加 API Key Secret**：仓库 `Settings → Secrets and variables → Actions → New repository secret`，Name 填 `THS_API_KEY`，Value 填同花顺 API Key。
+
+3. **开启 Pages**：仓库 `Settings → Pages → Build and deployment → Source` 选择 **GitHub Actions**（不是 Deploy from a branch）。随后 `deploy-pages.yml` 会自动构建并发布，页面地址为 `https://<owner>.github.io/<repo>/`。
+
+4. **首次手动触发数据抓取**：`Actions → update-data → Run workflow`（可勾选 `force` 在非交易时段测试）。成功后会自动创建 `data` 分支并写入 `latest.json`；前端每 60 秒轮询即可看到真实数据（顶部「演示数据（Mock）」标识消失）。
+
+5. 之后每个交易日（周一至周五，节假日由交易日历自动跳过）的 `09:30-11:30`、`13:00-15:00`（北京时间）每 5 分钟自动抓取一次；`15:00` 额外抓取一次收盘快照。
+
+> 定时表达式（UTC）：`30,35,40,45,50,55 1`、`*/5 2`、`0,5,10,15,20,25,30 3`、`*/5 5-6`、`0 7`，均为周一至周五。
+
+---
+
+## 五、目录结构
+
+```text
+├─ .github/workflows/
+│  ├─ update-data.yml           # 交易时段每 5 分钟抓取 → amend 推送到 data 分支
+│  └─ deploy-pages.yml          # main 前端变更 → 构建 → 部署 GitHub Pages
+├─ public/data/latest.json      # Mock 数据（本地开发 + 线上远端不可用时兜底）
+├─ src/
+│  ├─ components/               # ReactECharts / RadarGauge / SummaryCards / BroadIndexDonut /
+│  │                            # VolumeSurgeChart / EtfRankingTable / Sparkline / SurgeBadge /
+│  │                            # GroupCards / HeaderBar
+│  ├─ hooks/useLatestData.ts    # 60s 轮询（页面不可见时暂停）+ 手动刷新
+│  ├─ services/dataSource.ts    # 远端 data 分支 → 回退本地 Mock，统一数据入口
+│  ├─ types/etf.ts              # latest.json schema v1 类型定义
+│  ├─ utils/format.ts, theme.ts # 格式化（红涨绿跌）、图表配色与阈值常量
+│  └─ App.tsx / main.tsx / index.css
+├─ scripts/
+│  ├─ etf_universe.py           # 25 只 ETF × 9 分组 + 所有阈值/权重常量（调参入口）
+│  ├─ calc_indicators.py        # 指标纯函数（时段、量比、爆量、估算净申购、雷达、汇总）
+│  ├─ ths_client.py             # 同花顺 API 客户端（超时/重试/429 退避）
+│  ├─ fetch_etf.py              # 抓取编排：缓存 → 快照 → 计算 → 写 latest.json / intraday
+│  ├─ probe_api.py              # 阶段 0 探测：Key、25 只代码/名称、各接口
+│  ├─ gen_mock.py               # 生成演示 Mock 数据（复用 calc_indicators）
+│  └─ tests/                    # unittest：test_calc.py + test_fetch_etf.py
+├─ package.json / vite.config.ts / tailwind.config.js / postcss.config.js / tsconfig.json
+├─ .env.example                 # THS_API_KEY=...
+└─ README.md
+```
+
+---
+
+## 六、算法口径（全部常量在 `scripts/etf_universe.py`）
+
+| 指标 | 口径 |
+|---|---|
+| 交易分钟数 | 上午 `clamp(now-09:30, 0, 120)` + 下午 `clamp(now-13:00, 0, 120)`；午休恒为 120，收盘后 240 |
+| 量比 | `当日累计成交量 / (过去 5 日日均每分钟成交量 × max(已开市分钟, 1))` |
+| 20 日均线 pace | `pace = 今日累计成交额 / (过去 20 个完整交易日日均成交额 × 已开市分钟 / 240)` |
+| 5 分钟爆量倍数 | `δ成交额 / (20 日日均成交额 / 240 × 采样间隔分钟) ÷ 时段系数`，间隔按实际采样时间戳计算（Actions 会漂移） |
+| 时段系数 | 09:30–09:35 与 13:00–13:05 ×1.8；09:35–10:00 ×1.3；14:30–15:00 ×1.2；其余 ×1.0 |
+| 三级爆量分级 | `<1.5 正常 / 1.5–2.5 温和放量 / 2.5–4.0 显著爆量 / ≥4.0 极端爆量` |
+| 预估净申购（估算） | `成交额 × 0.35 × [0.6×clamp(涨跌幅/2%, -1, 1) + 0.4×(2×(现价-最低)/(最高-最低)-1)]`，`source.estimator = heuristic-v1` |
+| 动向雷达 0–100 | 量能强度 30（pace 分段映射）+ 爆量广度 20（按成交额加权的爆量等级）+ 资金强度 20（净流入/成交额 ±10% 映射）+ 价格动能 15（加权涨跌幅 ±1.5% 映射）+ 资金广度 15（净流入为正家数占比） |
+| 雷达评级 | `<30 低迷 / 30–50 观望 / 50–70 活跃 / 70–85 爆量 / 85–100 极热` |
+| 9 大宽基分组 | 沪深300 5、上证50 3、中证500 3、中证1000 4、中证A500 3、创业板 2、科创50 3、中证2000 1、上证指数 1（共 25 只） |
+
+修改 ETF 清单、分组、阈值或评分权重只需要编辑 `scripts/etf_universe.py`（前端用于图表着色的爆量阈值在 `src/utils/theme.ts` 的 `SURGE_THRESHOLDS`，需同步）。
+
+**25 只 ETF 清单**见 `scripts/etf_universe.py`；参考视频截图文字模糊，清单按「同组最主流、规模最大」拟定，可先用 `python scripts/probe_api.py` 校验代码与官方名称，再按需替换。
+
+---
+
+## 七、已知限制与排查
+
+| 现象 | 原因 / 处理 |
+|---|---|
+| 数据时间不是正好 5 分钟网格 | GitHub Actions 定时任务最低 5 分钟粒度且高峰期会排队延迟 5–20 分钟，偶发跳过；图表以实际采样时间为准，页面超过 15 分钟未更新会显示黄色提示 |
+| `✗ 认证/权限失败`（code 2001/2003） | `THS_API_KEY` 未配置、填错，或 Key 无权限；到同花顺文档站「API Key 管理」重新签发 |
+| `! 今日 API 额度已用尽` | 当日配额用尽；脚本保留旧 `latest.json` 并正常退出，次日自动恢复 |
+| Actions 无法访问 `fuyao.aicubes.cn` | 海外 Runner 访问国内接口偶发超时/受限；可查看 `fetch_status.json`。回退方案：在本机用 Windows 任务计划每 5 分钟运行 `python scripts/fetch_etf.py --data-dir data-branch` 并把 `data-branch` 推到 `data` 分支（前端无需改动），或改用 self-hosted runner |
+| 页面一直显示「演示数据（Mock）」 | 还没有成功推送过 `data` 分支，或远端 `latest.json` 结构不合法；到 Actions 手动触发一次 `update-data` |
+| 页面数据偏旧 | `raw.githubusercontent.com` 有约 5 分钟 CDN 缓存（已用 `?v=` 规避）；浏览器端每 60 秒轮询一次 |
+| 首日 Sparkline 点很少 | 分时走势来自面板自己的 5 分钟采样，上线第一天只有当天采样点，之后逐日完整 |
+| 交易日判断错误 | 删除 `data` 分支里的 `trading_days.json` 重新运行，或手动执行 `Run workflow` 勾选 `force` 刷新 |
+
+**数据说明**：`latest.json` 中带 `isMock: true` 表示随站点打包的演示数据；真实数据 `isMock: false`，`source: "ths-fuyao"`。`预估净申购` 为估算模型结果，**不是**官方申赎数据；官方净流入/分时接口目前仅同花顺 AI 客户端提供。
+
+---
+
+## 八、免责声明
+
+本项目仅用于个人学习与技术研究，不构成任何投资建议。行情数据来自同花顺开放 API，请遵守其服务条款与频率限制；公开仓库中的 `data` 分支只包含公开行情指标，请勿在其中存放个人持仓等隐私信息。
+
