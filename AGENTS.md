@@ -1,19 +1,48 @@
-# AGENTS.md
+# AGENTS.md（项目宪法）
 
-- **项目名称**: 股票宽基资金实时监控面板（etf-radar）
-- **核心技术栈**: Vite 5 + React 18 + TypeScript + Tailwind CSS v3 + ECharts 5 + lucide-react（前端）；Python 3.11 + requests（行情抓取与指标计算）；GitHub Actions + GitHub Pages（定时任务与静态托管）；同花顺金融数据开放 API（`https://fuyao.aicubes.cn`）
-- **架构约定**:
-  - **前端纯静态**：只读 JSON。数据入口 `src/services/dataSource.ts`（优先远端 `data` 分支 `latest.json`，失败回退站点内置 `public/data/latest.json`）；契约类型 `src/types/etf.ts`（`schemaVersion: 1`）；轮询 `src/hooks/useLatestData.ts`（60s，页面隐藏暂停）。
-  - **页面模块**：`HeaderBar` / `RadarGauge` / `SummaryCards` / `BroadIndexDonut` / `VolumeSurgeChart` / `EtfRankingTable`（含 `Sparkline`、`SurgeBadge`）/ `GroupCards`；PC 12 列栅格 + 移动端单列；红涨绿跌。
-  - **Python 分层**：`scripts/etf_universe.py`（25 只 ETF × 9 分组 + 全部阈值/权重常量，唯一调参入口）→ `scripts/calc_indicators.py`（无 IO 纯函数指标）→ `scripts/fetch_etf.py`（抓取编排 + 缓存 + 写出 latest.json）；`scripts/ths_client.py` 为 API 客户端；`scripts/probe_api.py` 为代码/名称/接口探测；`scripts/gen_mock.py` 生成 Mock。
-  - **数据流**：Actions `update-data.yml` 交易时段每 5 分钟抓取 → 写 `data` 分支（孤儿分支，`commit --amend` + `force push` 保持单提交）：`latest.json` / `history.json` / `trading_days.json` / `intraday/<date>.json` / `fetch_status.json`；`deploy-pages.yml` 构建前端并部署 Pages（构建时注入 `VITE_DATA_BASE_URL`）。
-  - **同花顺 API 边界**：仅开放基金快照、批量历史日线、指数快照、交易日历、标的检索；分时/高频与 ETF 申购净流入仅同花顺 AI 客户端 → 分时由自身每 5 分钟采样累积，预估净申购为估算模型（UI 必须标注“估算/非官方”）。
-  - **口径同步**：前端图表着色阈值 `src/utils/theme.ts` 的 `SURGE_THRESHOLDS` 必须与 `scripts/etf_universe.py` 一致。
-  - **敏感/本地文件**（均在 `.gitignore`）：`.env`、`.local-data/`、`data-branch/`、`push_git.bat`、`参考界面/`、`scripts/probe_report.json`。
-- **常用命令**:
-  - 前端：`npm install` → `npm run mock` → `npm run dev`；构建 `npm run build`；预览 `npm run preview`
-  - API 探测：`python scripts/probe_api.py`
-  - 真实抓取：`python scripts/fetch_etf.py --data-dir .local-data --force`（`--dry-run` 不落盘）
-  - 单元测试：`python -m unittest discover -s scripts/tests -v`
-  - 重新生成 Mock：`python scripts/gen_mock.py`
-- **规则继承**: 遵循全局 `~/.codex/AGENTS.md`（约束先行 + 记忆先行、验证闭环、安全第一、真实客观）。每个任务开始必须先读本文件与 `./MEMORY.md`；学到新知识主动回写 `MEMORY.md`（凭据只记位置不记明文）。
+## 项目定位与核心技术栈
+
+- **定位**：宽基 ETF 资金实时监控看板（复刻「国家队 ETF 动向监控」6 大模块），零服务器成本：GitHub Actions 定时抓取 → 静态 JSON → GitHub Pages 前端。
+- **前端**：Vite 5 + React 18 + TypeScript（strict）+ Tailwind CSS v3 + ECharts 5 + lucide-react；`base: './'`；红涨绿跌。
+- **后端/脚本**：Python 3.11 + requests（唯一第三方依赖）；无数据库、无常驻服务。
+- **数据源**：同花顺金融数据开放 API（`https://fuyao.aicubes.cn`，`X-api-key`）。
+- **托管**：GitHub Actions（`update-data.yml` / `deploy-pages.yml`）+ GitHub Pages + `data` 孤儿分支。
+
+## 常用命令
+
+| 用途 | 命令 |
+|---|---|
+| 安装依赖 | `npm install` |
+| 生成 Mock 数据 | `npm run mock`（即 `python scripts/gen_mock.py`） |
+| 本地开发 / 构建 / 预览 | `npm run dev` / `npm run build`（含 `tsc --noEmit`）/ `npm run preview` |
+| API 探测（代码/名称/接口） | `python scripts/probe_api.py` |
+| 真实抓取（本地联调） | `python scripts/fetch_etf.py --data-dir .local-data --force`（`--dry-run` 不落盘） |
+| 单元测试 | `python -m unittest discover -s scripts/tests -v`（34 用例） |
+| 部署 | 推送 `main` 自动触发 `deploy-pages.yml`；Actions 手动触发 `update-data`（`force=true` 可非交易时段测试） |
+
+## 目录结构职责说明
+
+- `src/components/`：6 大模块与基础组件（`RadarGauge`、`SummaryCards`、`BroadIndexDonut`、`VolumeSurgeChart`、`EtfRankingTable`、`GroupCards`、`Sparkline`、`SurgeBadge`、`HeaderBar`、`ReactECharts`）。
+- `src/services/dataSource.ts`：唯一数据入口（远端 `data` 分支 → 回退 `public/data/latest.json`）；`src/types/etf.ts` 为 `latest.json` schema v1 契约；`src/hooks/useLatestData.ts` 60s 轮询；`src/utils/format.ts`（格式化/红涨绿跌）、`src/utils/theme.ts`（图表配色与阈值）。
+- `scripts/etf_universe.py`：**唯一调参入口**（25 只 ETF × 9 分组、爆量阈值、时段系数、雷达权重、评级区间、估算模型参数）。
+- `scripts/calc_indicators.py`：无 IO 纯函数指标；`scripts/ths_client.py`：API 客户端（超时/429 退避/信封解析）；`scripts/fetch_etf.py`：抓取编排 + 缓存 + 输出；`scripts/probe_api.py`：探测；`scripts/gen_mock.py`：Mock 生成；`scripts/tests/`：unittest。
+- `.github/workflows/update-data.yml`：交易时段每 5 分钟抓取并更新 `data` 分支；`deploy-pages.yml`：构建并发布 Pages。
+- 线上 `data` 分支（单 commit）：`latest.json` / `history.json` / `trading_days.json` / `intraday/<date>.json` / `fetch_status.json`。
+- 项目记忆文档：`doc/memory.md`（踩坑记录、可复用方案、架构决策）；`doc/` 下的隐私目录（如 `doc/隐私/`、`doc/private/`）已在 `.gitignore`，不得上传。
+
+## 架构与编码规范
+
+- **数据流单向**：`fetch_etf.py` 写 `latest.json` → 前端只读 JSON；前端禁止直连第三方行情源。
+- **口径一致**：改指标只看 `etf_universe.py`；前端 `src/utils/theme.ts` 的 `SURGE_THRESHOLDS` 必须与后端阈值同步；`calc_indicators.py` 保持纯函数并补单测。
+- **接口边界**：同花顺分时/高频与 ETF 申购净流入仅同花顺 AI 客户端开放 → 分时靠自身每 5 分钟采样累积（`intraday/<date>.json`），预估净申购为 `heuristic-v1` 估算，UI 必须标注“估算/非官方”。
+- **交易日判定**：以交易日历为准；休市日 `--force` 调试取最近交易日，并排除 `date >= trade_date` 的历史 bar。
+- **改完必验**：`npm run build`（零 TS 报错）+ `python -m unittest discover -s scripts/tests -v` + 必要时截图/真实数据验证；**测试不通过不得声称完成**。
+- 单次文件写入较大时拆块；中文文档、英文标识符。
+
+## 安全红线与禁区
+
+- **禁止入库**：`.env`、`push_git.bat`、`.local-data/`、`data-branch/`、`参考界面/`、`doc/隐私/`、`doc/private/`、`scripts/probe_report.json`（均已在 `.gitignore`；提交前用 `git check-ignore` / `git status` 核对）。
+- **密钥**：`THS_API_KEY` 只存本机 `.env` 与 GitHub Secrets；文档/代码/记忆只写变量名不写明文；禁止写入前端代码或日志。
+- **不要随意改**：`.github/workflows/*`（cron 与 `data` 分支 amend+force 逻辑）、`data` 分支结构、`latest.json` 字段名（前后端契约）；改动需同步 `src/types/etf.ts` 与脚本并回归。
+- 公开仓库只放公开行情指标，禁止放个人持仓/隐私数据。
+- 遵循全局 `~/.codex/AGENTS.md` 与新版 AI 协作元规则：任务开始先读 `AGENTS.md` + `doc/memory.md`，任务结束按需更新 `doc/memory.md`（只写增量、精简、脱敏）。

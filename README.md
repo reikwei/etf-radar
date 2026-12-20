@@ -145,6 +145,8 @@ python -m unittest discover -s scripts/tests -v
 │  ├─ probe_api.py              # 阶段 0 探测：Key、25 只代码/名称、各接口
 │  ├─ gen_mock.py               # 生成演示 Mock 数据（复用 calc_indicators）
 │  └─ tests/                    # unittest：test_calc.py + test_fetch_etf.py
+├─ AGENTS.md                    # 项目宪法：技术栈 / 常用命令 / 目录职责 / 编码规范 / 安全红线
+├─ doc/memory.md                # 项目记忆文档：踩坑记录 / 可复用方案 / 架构决策（doc/隐私/ 等已忽略，不上传）
 ├─ package.json / vite.config.ts / tailwind.config.js / postcss.config.js / tsconfig.json
 ├─ .env.example                 # THS_API_KEY=...
 └─ README.md

@@ -25,6 +25,11 @@ dist/
 # 本地推送脚本（含个人仓库地址/代理/邮箱配置，不随仓库发布）
 push_git.bat
 
+# doc 下的隐私/私有资料（不上传 GitHub；只提交 doc/memory.md）
+doc/隐私/
+doc/private/
+doc/secret/
+
 # 编辑器与系统
 .vscode/
 .idea/

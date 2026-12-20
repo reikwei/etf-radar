@@ -1,0 +1,94 @@
+# Project Memory（踩坑与复用手册）
+
+> 记录本项目的关键踩坑点、根因与已验证方案，以及可复用的代码/模块/命令，供后续 AI 与人工协作优先查阅。
+
+## 一、踩坑记录（Pitfalls & Fixes）
+
+### [Windows 控制台] Python 管道输出 ✓/✗ 触发 UnicodeEncodeError
+- **现象**：`python scripts/probe_api.py 2>&1 | Select-Object` 末尾抛 `'gbk' codec can't encode character '\u2713'`。
+- **根因**：管道输出时 Windows Python 用 GBK；改为 `encoding="utf-8"` 又会在 PowerShell 管道中乱码。
+- **解决方案**：脚本顶部对 `sys.stdout/stderr` 执行 `reconfigure(errors="replace")`，保持原编码只替换不可编码字符。
+- **涉及文件**：`scripts/probe_api.py`、`scripts/fetch_etf.py`、`scripts/gen_mock.py`。
+
+### [前端响应式] 移动端整页被排行表撑宽（出现横向溢出）
+- **现象**：390px 视口下整页可横向滚动，卡片右侧被裁掉。
+- **根因**：CSS Grid 子项默认 `min-width: auto`，表格 `min-w-[940px]` 把栅格列撑宽。
+- **解决方案**：`App.tsx` 中所有 `<section>` 加 `min-w-0`；表格保留 `overflow-x-auto` + 首列 sticky。验证 `document.documentElement.scrollWidth === clientWidth`。
+- **涉及文件**：`src/App.tsx`、`src/components/EtfRankingTable.tsx`。
+
+### [验证工具] Chrome headless 430 宽截图右侧被裁切（假溢出）
+- **现象**：`--window-size=430,2400 --screenshot` 得到的图右侧缺失，误判为页面溢出。
+- **根因**：Chrome 桌面窗口有最小宽度（约 500px），截图只是把更宽视口裁到 430。
+- **解决方案**：用 CDP 真实模拟移动端：`--remote-debugging-port=9222` + Node 全局 WebSocket 发 `Emulation.setDeviceMetricsOverride` → `Page.navigate` → `Runtime.evaluate(scrollWidth)` → `Page.captureScreenshot`。
+- **涉及文件**：临时脚本（不落仓库），结论已复核。
+
+### [GitHub Actions] `data` 分支检出与「单 commit」维护
+- **现象**：首次 `git worktree add --detach data-branch origin/data` 报找不到引用；直接累积 commit 会让仓库历史膨胀。
+- **根因**：`actions/checkout` 默认浅克隆只取当前分支；每 5 分钟一次提交会产生大量对象。
+- **解决方案**：先 `git fetch --no-tags origin data` 再 worktree；不存在则 `checkout --orphan data` + `git rm -rf .`；每次 `git commit --amend` + `git push --force origin HEAD:data`。失败时仍用 `always()` + `steps.fetch.outcome != 'skipped'` 推送 `fetch_status.json`。
+- **涉及文件**：`.github/workflows/update-data.yml`。
+
+### [同花顺 API] 参数名、时间戳与限流细节
+- **现象**：快照 400/1001；休市日快照 `timestamp` 是服务器当前时间；偶发 429。
+- **根因**：基金快照参数是单数 `thscode`，指数快照与历史批量是复数 `thscodes`；`timestamp` 表示数据组装时间而非交易日期；限流以 HTTP 429 / `code=4001` + `message`（`rate_limited`/`daily_limited`）返回。
+- **解决方案**：交易日期改由交易日历推算；429 指数退避重试（最多 3 次），`daily_limited` 直接退出保留旧数据；`ThsClient` 统一解析信封。
+- **涉及文件**：`scripts/ths_client.py`、`scripts/fetch_etf.py`。
+
+### [算法] 休市日 `--force` 调试会把当日 bar 重复计入 20 日均线
+- **现象**：周日实跑时 `paceRatio` 偏低、20 日均与当日成交额口径重叠。
+- **根因**：历史缓存包含最近交易日完整 bar，而快照也是该日收盘数据，二者相加重复计算。
+- **解决方案**：`build_market_data` 增加 `trade_date` 参数（由交易日历取最近交易日），过滤 `date < trade_date` 的 bar；新增单测覆盖。
+- **涉及文件**：`scripts/fetch_etf.py`、`scripts/tests/test_fetch_etf.py`。
+
+### [算法] 空数据雷达返回 17.5 分；`round` 银行家舍入
+- **现象**：`compute_radar([], 0, 0, 0)` 得 17.5；`round(0.725, 2)` 得 0.72。
+- **根因**：净流入/涨跌幅中性值 0 映射到 0.5；Python `round` 采用银行家舍入。
+- **解决方案**：`compute_radar` 对空 `items` 提前返回全 0 + 低迷；测试用 0.726 或 `assertAlmostEqual`。
+- **涉及文件**：`scripts/calc_indicators.py`、`scripts/tests/test_calc.py`。
+
+### [前端渲染] 仪表盘分数被指针穿过；本地真实数据被标 Mock
+- **现象**：ECharts gauge 的 `detail` 与指针重叠；把真实 `latest.json` 放入 `public/data` 仍显示“演示数据（Mock）”。
+- **根因**：`detail` 位于圆心上方与指针路径重叠；`dataSource.ts` 回退分支强行 `isMock: true`。
+- **解决方案**：分数/评级改用 HTML 叠层放仪表盘下方，隐藏 `detail/title`；回退分支保留数据自身 `isMock` 字段。
+- **涉及文件**：`src/components/RadarGauge.tsx`、`src/services/dataSource.ts`。
+
+## 二、可复用方案与组件（Reusable Patterns）
+
+### 同花顺 API 客户端（含 429 退避）
+- **位置/调用方式**：`scripts/ths_client.py` 的 `ThsClient(api_key)`；方法 `search_ticker` / `fund_snapshot` / `fund_historical_batch` / `index_snapshot` / `trading_days`。
+- **适用场景**：任何需要调用 `fuyao.aicubes.cn` 的脚本；自带信封解析、超时、`rate_limited` 退避、`daily_limited` 抛 `ThsDailyLimitError`。
+- **注意事项**：`api_key` 仅从环境变量/`.env` 读取；`fund_snapshot` 单次 ≤100 码、`historical-batch` ≤10 码。
+
+### 指标纯函数库（前后端口径同源）
+- **位置/调用方式**：`scripts/calc_indicators.py`（交易分钟、量比、pace、爆量分级、估算净申购、雷达、分组/市场汇总）。
+- **适用场景**：抓取脚本、Mock 生成、单测复用；阈值/权重一律读 `scripts/etf_universe.py`。
+- **注意事项**：修改阈值时同步 `src/utils/theme.ts` 的 `SURGE_THRESHOLDS`；不要在其中引入 IO。
+
+### 与真实数据同构的 Mock 生成器
+- **位置/调用方式**：`python scripts/gen_mock.py` → `public/data/latest.json`（固定随机种子）。
+- **适用场景**：前端开发、离线兜底、演示；生成 25 只 ETF、9 分组、48 个采样点、四种爆量徽章。
+- **注意事项**：改 `latest.json` schema 时同步 `src/types/etf.ts` 与 Mock 契约测试（`test_calc.py::MockPayloadTest`）。
+
+### 前端数据源回退封装
+- **位置/调用方式**：`src/services/dataSource.ts` 的 `loadLatest()`；`useLatestData()` 每 60s 轮询（页面隐藏暂停）。
+- **适用场景**：静态站点「远端 JSON 优先 + 本地兜底」；`VITE_DATA_BASE_URL` 为空时只读站点内置 JSON。
+- **注意事项**：远端请求带 `?v=时间戳` 与 `cache: 'no-store'`；数据合法校验基于 `schemaVersion` 与关键字段。
+
+### ECharts 通用封装
+- **位置/调用方式**：`src/components/ReactECharts.tsx`（`<ReactECharts option={...} className="h-[...] w-full" />`）。
+- **适用场景**：需要随容器自适应的 ECharts 图表；用 `ResizeObserver` 自动 resize、卸载时 dispose。
+- **注意事项**：`option` 用 `useMemo` 生成；容器必须有明确高度。
+
+### GitHub Actions 工作流模板
+- **位置/调用方式**：`.github/workflows/update-data.yml`（5 条 UTC cron 对应北京时间 09:30–11:30 / 13:00–15:00 + 15:00 收盘）、`deploy-pages.yml`（`npm ci` → `npm run build` → Pages）。
+- **适用场景**：静态站点 + 定时数据更新的零服务器方案。
+- **注意事项**：`update-data` 需要仓库 Secret `THS_API_KEY` 与 `contents: write`；`deploy-pages` 需要 Pages Source 设为 GitHub Actions。
+
+## 三、架构决策与约束备忘（Key Decisions）
+
+- **零服务器架构**：GitHub Actions 抓取 + GitHub Pages 前端 + `data` 孤儿分支（单 commit amend+force）。不采用每 5 分钟新 commit（历史膨胀）；不采用前端直连行情源（CORS、密钥泄露、限流）。
+- **数据源固定同花顺开放 API**：不引入 AkShare/东财等（用户指定 + 单一数据口径）；分时/高频与 ETF 申购净流入仅同花顺 AI 客户端 → 日内走势与 5 分钟爆量靠自身每 5 分钟采样累积，预估净申购用 `heuristic-v1` 估算并强制标注“估算/非官方”。
+- **请求预算**：每轮仅 ETF 快照 + 指数快照 2 个请求；历史日线每日首轮刷新（3 批）；交易日历按区间缓存 → 约 100 请求/天，适配未知配额。
+- **失败保护**：抓取失败绝不覆盖 `latest.json`；页面按 `generatedAt` 超 15 分钟显示“可能非最新”；失败状态写入 `fetch_status.json`。
+- **口径单一来源**：阈值/权重/ETF 清单只在 `scripts/etf_universe.py`；前端仅保留图表着色所需的最小阈值副本并须同步。
+- **交易日与 20 日均线**：交易日由日历判定；`trade_date` 之前的历史 bar 才计入 20 日均线，保证休市日调试与交易时段口径一致。
