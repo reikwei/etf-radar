@@ -86,7 +86,7 @@ python scripts/fetch_etf.py --data-dir .local-data --force --dry-run   # 只计�
 # 3) 用本地真实数据预览前端
 $env:VITE_DATA_BASE_URL = ''   # PowerShell；或临时把 .local-data/latest.json 复制到 public/data/ 后 npm run dev
 
-# 4) 单元测试（33 个用例，覆盖时段、爆量、雷达、汇总与采样累计）
+# 4) 单元测试（34 个用例，覆盖时段、爆量、雷达、汇总与采样累计）
 python -m unittest discover -s scripts/tests -v
 ```
 
@@ -94,22 +94,26 @@ python -m unittest discover -s scripts/tests -v
 
 ## 四、部署到 GitHub Pages（一次性配置）
 
-1. **创建公开仓库并推送本目录**（默认分支使用 `main`；`master` 也可，部署工作流两者都监听）：
+> 本项目实际仓库：`reikwei/etf-radar`，部署后页面地址：`https://reikwei.github.io/etf-radar/` 。
+
+1. **推送本目录到 `main` 分支**（默认分支使用 `main`；`master` 也可，部署工作流两者都监听）。
+
+   方式 A：直接运行本机的 `push_git.bat`（该脚本已被 `.gitignore` 忽略、不会上传到仓库；默认使用代理 `socks5://127.0.0.1:7895`，不需要代理时先执行 `set PUSH_GIT_SKIP_PROXY=1`）。
+
+   方式 B：手动命令：
 
    ```bash
-   git init
    git add -A
    git commit -m "feat: 宽基 ETF 资金实时监控面板"
-   git branch -M main
-   git remote add origin https://github.com/<owner>/<repo>.git
+   git remote add origin https://github.com/reikwei/etf-radar.git
    git push -u origin main
    ```
 
 2. **添加 API Key Secret**：仓库 `Settings → Secrets and variables → Actions → New repository secret`，Name 填 `THS_API_KEY`，Value 填同花顺 API Key。
 
-3. **开启 Pages**：仓库 `Settings → Pages → Build and deployment → Source` 选择 **GitHub Actions**（不是 Deploy from a branch）。随后 `deploy-pages.yml` 会自动构建并发布，页面地址为 `https://<owner>.github.io/<repo>/`。
+3. **开启 Pages**：仓库 `Settings → Pages → Build and deployment → Source` 选择 **GitHub Actions**（不是 Deploy from a branch）。随后 `deploy-pages.yml` 会自动构建并发布，页面地址为 `https://reikwei.github.io/etf-radar/`。
 
-4. **首次手动触发数据抓取**：`Actions → update-data → Run workflow`（可勾选 `force` 在非交易时段测试）。成功后会自动创建 `data` 分支并写入 `latest.json`；前端每 60 秒轮询即可看到真实数据（顶部「演示数据（Mock）」标识消失）。
+4. **首次手动触发数据抓取**：`Actions → update-data → Run workflow`（非交易时段测试可把 `force` 填 `true`）。成功后会自动创建 `data` 分支并写入 `latest.json`；前端每 60 秒轮询即可看到真实数据（顶部「演示数据（Mock）」标识消失）。这一步同时也验证 GitHub Actions 海外 Runner 能否访问 `fuyao.aicubes.cn`，若失败请按「七、已知限制与排查」处理。
 
 5. 之后每个交易日（周一至周五，节假日由交易日历自动跳过）的 `09:30-11:30`、`13:00-15:00`（北京时间）每 5 分钟自动抓取一次；`15:00` 额外抓取一次收盘快照。
 
