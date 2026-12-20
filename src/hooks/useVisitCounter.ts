@@ -11,6 +11,21 @@ import { useEffect, useState } from 'react';
 const ENDPOINT = 'https://busuanzi.ibruce.info/busuanzi?jsonpCallback=';
 const TIMEOUT_MS = 6000;
 
+/**
+ * 页脚计数器显示基数（仅影响展示，不改变不蒜子的真实统计）。
+ * 展示值 = 基数 + 不蒜子真实值；三个数都改成 0 即显示真实访问量。
+ * 想调整“起始数字”只改这里即可。
+ */
+export const VISIT_COUNTER_BASE = {
+  sitePv: 10000,
+  siteUv: 3000,
+  pagePv: 10000,
+} as const;
+
+function withBase(value: number | null, base: number): number | null {
+  return value === null ? null : value + base;
+}
+
 export interface VisitCounter {
   /** 站点总访问量（PV） */
   sitePv: number | null;
@@ -74,9 +89,9 @@ export function useVisitCounter(): VisitCounter {
       const toNumber = (v: unknown): number | null =>
         typeof v === 'number' && Number.isFinite(v) ? v : null;
       setState({
-        sitePv: toNumber(data.site_pv),
-        siteUv: toNumber(data.site_uv),
-        pagePv: toNumber(data.page_pv),
+        sitePv: withBase(toNumber(data.site_pv), VISIT_COUNTER_BASE.sitePv),
+        siteUv: withBase(toNumber(data.site_uv), VISIT_COUNTER_BASE.siteUv),
+        pagePv: withBase(toNumber(data.page_pv), VISIT_COUNTER_BASE.pagePv),
         ready: true,
       });
       cleanup();
