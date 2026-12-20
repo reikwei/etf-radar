@@ -161,3 +161,5 @@ LONGHU_ALLOWED_RANGE_DAYS = (1, 3, 10)  # 真实数据里除 1/3 日榜外还会
 LONGHU_HISTORY_DAYS = 10              # 近 N 日净额走势（longhu_history.json）
 LONGHU_DETAIL_KEEP_DAYS = 5           # 保留最近 N 个交易日的完整明细归档 longhu/<date>.json
 LONGHU_POOL_PAGE_SIZE = 200           # 涨跌停/炸板池单页上限（接口最大 200）
+LONGHU_SEAT_DETAIL_TOP_N = 20         # 买卖前五席位明细抽样：按 |净额| 取前 N 只（每只 1 请求；0 表示关闭）
+LONGHU_SEAT_DETAIL_SLEEP_SEC = 0.12   # 席位明细逐只请求间隔（降低触发秒限额概率）

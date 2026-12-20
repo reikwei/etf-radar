@@ -559,3 +559,181 @@ def upsert_history_day(days: Sequence[Dict[str, Any]], entry: Dict[str, Any]) ->
     if key:
         by_date[key] = dict(entry)
     return [by_date[k] for k in sorted(by_date.keys())]
+
+
+# ---------------------------------------------------------------------------
+# 营业部席位标签 / Top N 买卖前五席位（北向仅能由此观察）
+# ---------------------------------------------------------------------------
+NORTHBOUND_KEYWORDS = ("深股通专用", "沪股通专用", "港股通专用")
+
+
+def classify_department(name: Any) -> Dict[str, str]:
+    """营业部名称 → 标签（启发式）：北向 / 机构 / 拉萨系 / 营业部。"""
+    text = str(name or "").strip()
+    if any(keyword in text for keyword in NORTHBOUND_KEYWORDS):
+        return {"tag": "northbound", "label": "北向"}
+    if text == "机构专用":
+        return {"tag": "institution", "label": "机构"}
+    if "拉萨" in text:
+        return {"tag": "lhasa", "label": "拉萨系"}
+    return {"tag": "branch", "label": "营业部"}
+
+
+def group_departments(items: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """把同名席位合并计数（保持首次出现顺序）并附加标签。"""
+    grouped: Dict[str, Dict[str, Any]] = {}
+    order: List[str] = []
+    for item in items or []:
+        name = str(item.get("name") or "").strip()
+        if not name:
+            continue
+        if name not in grouped:
+            meta = classify_department(name)
+            grouped[name] = {"name": name, "tag": meta["tag"], "label": meta["label"], "count": 0}
+            order.append(name)
+        grouped[name]["count"] += 1
+    return [grouped[name] for name in order]
+
+
+def build_seat_detail(items: Optional[Sequence[Dict[str, Any]]]) -> Optional[Dict[str, Any]]:
+    """由 dragon-tiger-stock-institution 的 data.item 生成席位明细（多个区间时取最小 range_days）。"""
+    if not items:
+        return None
+    valid = [it for it in items if isinstance(it, dict)]
+    if not valid:
+        return None
+    chosen = min(valid, key=lambda it: (_int_or_none(it.get("range_days")) or 1))
+    buy_depts = group_departments(chosen.get("buy_departments") or [])
+    sell_depts = group_departments(chosen.get("sell_departments") or [])
+    return {
+        "rangeDays": _int_or_none(chosen.get("range_days")),
+        "startDate": chosen.get("start_date"),
+        "endDate": chosen.get("end_date"),
+        "buyDepartments": buy_depts,
+        "sellDepartments": sell_depts,
+        "northbound": {
+            "buy": any(d["tag"] == "northbound" for d in buy_depts),
+            "sell": any(d["tag"] == "northbound" for d in sell_depts),
+        },
+    }
+
+
+def attach_seat_details(boards: Dict[str, Any], seat_details: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    """把席位明细挂到三榜股票（仅 Top N 抽样覆盖的股票会有 seatDetail）。"""
+    for key in ("all", "org", "hotMoney"):
+        board = boards.get(key)
+        if not isinstance(board, dict):
+            continue
+        for stock in board.get("stocks") or []:
+            detail = seat_details.get(str(stock.get("ticker") or ""))
+            if detail:
+                stock["seatDetail"] = detail
+    return boards
+
+
+def build_seat_detail_meta(boards: Dict[str, Any], top_n: Optional[int] = None) -> Dict[str, Any]:
+    """Top N 席位抽样覆盖度与北向现身统计。"""
+    stocks = (boards.get("all") or {}).get("stocks") or []
+    covered = [s for s in stocks if isinstance(s.get("seatDetail"), dict)]
+    north_buy = 0
+    north_sell = 0
+    north_any = 0
+    for stock in covered:
+        nb = stock["seatDetail"].get("northbound") or {}
+        if nb.get("buy"):
+            north_buy += 1
+        if nb.get("sell"):
+            north_sell += 1
+        if nb.get("buy") or nb.get("sell"):
+            north_any += 1
+    return {
+        "topN": top_n,
+        "covered": len(covered),
+        "northboundCount": north_any,
+        "northboundBuyCount": north_buy,
+        "northboundSellCount": north_sell,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 连板天梯（近 30 个交易日）
+# ---------------------------------------------------------------------------
+LADDER_BOARD_LEVELS = (
+    ("two_board", 2),
+    ("three_board", 3),
+    ("four_board", 4),
+    ("five_board", 5),
+    ("six_board", 6),
+    ("seven_over", 7),
+)
+
+
+def build_ladder(raw: Optional[Dict[str, Any]], trade_date: str) -> Optional[Dict[str, Any]]:
+    """把 limit-up-ladder 压缩为每日统计（连板家数/最高板/次日封板率）+ 当日梯队明细。"""
+    if not isinstance(raw, dict):
+        return None
+    items = [it for it in (raw.get("item") or []) if isinstance(it, dict)]
+    if not items:
+        return None
+    days: List[Dict[str, Any]] = []
+    today_boards: List[Dict[str, Any]] = []
+    today_max = 0
+    for day_item in items:
+        date_str = str(day_item.get("date") or "")
+        boards = day_item.get("boards") or {}
+        counts: Dict[str, int] = {}
+        total = 0
+        max_board = 0
+        promo_true = 0
+        promo_known = 0
+        flat: List[Dict[str, Any]] = []
+        for key, level in LADDER_BOARD_LEVELS:
+            stocks = boards.get(key) or []
+            counts[str(level)] = len(stocks)
+            total += len(stocks)
+            for st in stocks:
+                board_num = _int_or_none(st.get("board_num")) or level
+                max_board = max(max_board, board_num)
+                seal_next = st.get("seal_nextday")
+                if isinstance(seal_next, bool):
+                    promo_known += 1
+                    if seal_next:
+                        promo_true += 1
+                flat.append({
+                    "boardNum": board_num,
+                    "ticker": st.get("ticker"),
+                    "thscode": st.get("thscode"),
+                    "name": st.get("name") or st.get("ticker") or "—",
+                    "sealNextday": seal_next if isinstance(seal_next, bool) else None,
+                })
+        days.append({
+            "tradeDate": date_str,
+            "total": total,
+            "maxBoard": max_board,
+            "counts": counts,
+            "promotionRate": _round(promo_true / promo_known, 4) if promo_known > 0 else None,
+        })
+        if date_str == trade_date:
+            today_max = max_board
+            grouped: Dict[int, List[Dict[str, Any]]] = {}
+            for row in flat:
+                grouped.setdefault(row["boardNum"], []).append({
+                    "ticker": row["ticker"],
+                    "thscode": row["thscode"],
+                    "name": row["name"],
+                    "sealNextday": row["sealNextday"],
+                })
+            today_boards = [
+                {"boardNum": level, "stocks": grouped[level]}
+                for level in sorted(grouped.keys(), reverse=True)
+            ]
+    days.sort(key=lambda d: d["tradeDate"])
+    return {
+        "windowLength": len(days),
+        "days": days,
+        "today": (
+            {"tradeDate": trade_date, "maxBoard": today_max, "boards": today_boards}
+            if today_boards
+            else None
+        ),
+    }

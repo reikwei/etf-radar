@@ -260,7 +260,29 @@ class PayloadAndMockTest(unittest.TestCase):
             "limit_down": [],
             "statistics": {},
         }
-        payload = F.build_payload("2026-12-21", now, boards_raw, pools_raw)
+        extras_raw = {
+            "seat_detail_top": 20,
+            "seat_details": {
+                "002119": [{
+                    "range_days": 1, "start_date": "2026-12-21", "end_date": "2026-12-21",
+                    "buy_departments": [{"name": "深股通专用"}, {"name": "机构专用"}, {"name": "机构专用"}],
+                    "sell_departments": [{"name": "国泰海通证券股份有限公司上海松江区中山东路证券营业部"}],
+                }],
+            },
+            "ladder": {
+                "window": {"length": 1, "date_list": ["20261221"]},
+                "item": [{
+                    "date": "2026-12-21",
+                    "boards": {
+                        "two_board": [
+                            {"thscode": "002119.SZ", "ticker": "002119", "name": "康强电子", "board_num": 2, "seal_nextday": None, "sign_level": 0},
+                        ],
+                        "three_board": [], "four_board": [], "five_board": [], "six_board": [], "seven_over": [],
+                    },
+                }],
+            },
+        }
+        payload = F.build_payload("2026-12-21", now, boards_raw, pools_raw, extras_raw)
         self.assertEqual(payload["schemaVersion"], 1)
         self.assertEqual(payload["tradeDate"], "2026-12-21")
         self.assertEqual(payload["generatedAt"], "2026-12-21T16:00:00+08:00")
@@ -277,6 +299,17 @@ class PayloadAndMockTest(unittest.TestCase):
         self.assertEqual(stock["gameTag"]["key"], "resonance_buy")
         self.assertFalse(stock["isBond"])
         self.assertIn("buyingExBond", payload["boards"]["hotMoney"]["seats"][0])
+        # Phase C 新增字段：Top N 席位明细 + 连板天梯
+        self.assertEqual(payload["seatDetailMeta"]["covered"], 1)
+        self.assertEqual(payload["seatDetailMeta"]["topN"], 20)
+        self.assertEqual(payload["seatDetailMeta"]["northboundCount"], 1)
+        self.assertEqual(payload["seatDetailMeta"]["northboundBuyCount"], 1)
+        self.assertEqual(payload["seatDetailMeta"]["northboundSellCount"], 0)
+        self.assertEqual(stock["seatDetail"]["buyDepartments"][1]["count"], 2)
+        self.assertTrue(stock["seatDetail"]["northbound"]["buy"])
+        self.assertFalse(stock["seatDetail"]["northbound"]["sell"])
+        self.assertEqual(payload["ladder"]["today"]["maxBoard"], 2)
+        self.assertEqual(payload["ladder"]["days"][0]["total"], 1)
 
     @unittest.skipUnless(MOCK_PATH.exists(), "尚未生成 Mock 数据（运行 python scripts/gen_longhu_mock.py）")
     def test_mock_contract(self):
@@ -313,6 +346,18 @@ class PayloadAndMockTest(unittest.TestCase):
         self.assertTrue(any(s.get("limitBoard") for s in boards["all"]["stocks"]))
         self.assertTrue(any(s.get("gameTag") for s in boards["all"]["stocks"]))
         self.assertLess(data["summaryExBond"]["stockCount"], data["summary"]["stockCount"])
+        # Phase C 契约：席位明细 / 北向抽样 / 连板天梯
+        self.assertIn("seatDetailMeta", data)
+        self.assertEqual(data["seatDetailMeta"]["topN"], 20)
+        self.assertGreater(data["seatDetailMeta"]["covered"], 0)
+        self.assertGreater(data["seatDetailMeta"]["northboundCount"], 0)
+        self.assertTrue(any(s.get("seatDetail") for s in boards["all"]["stocks"]))
+        ladder = data.get("ladder")
+        self.assertIsInstance(ladder, dict)
+        self.assertEqual(ladder["windowLength"], 30)
+        self.assertEqual(len(ladder["days"]), 30)
+        self.assertEqual([d["tradeDate"] for d in ladder["days"]], sorted(d["tradeDate"] for d in ladder["days"]))
+        self.assertIsInstance(ladder["today"], dict)
 
     @unittest.skipUnless(
         (PROJECT_ROOT / "public" / "longhu" / "mock-history.json").exists(),
@@ -472,6 +517,123 @@ class HistoryTest(unittest.TestCase):
         self.assertEqual(entry["stockCount"], 72)
         self.assertEqual(entry["limitUpCount"], 50)
         self.assertAlmostEqual(entry["sealRate"], 0.746)
+
+
+class DepartmentSeatTest(unittest.TestCase):
+    def test_classify_department(self):
+        self.assertEqual(L.classify_department("深股通专用"), {"tag": "northbound", "label": "北向"})
+        self.assertEqual(L.classify_department("沪股通专用")["tag"], "northbound")
+        self.assertEqual(L.classify_department("机构专用")["tag"], "institution")
+        self.assertEqual(L.classify_department("东方财富证券股份有限公司拉萨金融城南环路证券营业部")["tag"], "lhasa")
+        self.assertEqual(L.classify_department("国泰海通证券股份有限公司上海松江区中山东路证券营业部")["tag"], "branch")
+        self.assertEqual(L.classify_department("")["tag"], "branch")
+        self.assertEqual(L.classify_department(None)["tag"], "branch")
+
+    def test_group_departments(self):
+        grouped = L.group_departments([
+            {"name": "机构专用"}, {"name": "深股通专用"}, {"name": "机构专用"},
+            {"name": ""}, {"name": "平安证券股份有限公司浙江分公司"},
+        ])
+        self.assertEqual([d["name"] for d in grouped], ["机构专用", "深股通专用", "平安证券股份有限公司浙江分公司"])
+        self.assertEqual(grouped[0]["count"], 2)
+        self.assertEqual(grouped[1]["tag"], "northbound")
+        self.assertEqual(grouped[2]["tag"], "branch")
+
+    def test_build_seat_detail_prefers_min_range(self):
+        items = [
+            {"range_days": 3, "buy_departments": [{"name": "深股通专用"}], "sell_departments": []},
+            {"range_days": 1, "buy_departments": [{"name": "机构专用"}], "sell_departments": [{"name": "深股通专用"}]},
+        ]
+        detail = L.build_seat_detail(items)
+        self.assertEqual(detail["rangeDays"], 1)
+        self.assertEqual(detail["northbound"], {"buy": False, "sell": True})
+        self.assertEqual(detail["buyDepartments"][0]["name"], "机构专用")
+        self.assertIsNone(L.build_seat_detail([]))
+        self.assertIsNone(L.build_seat_detail(None))
+
+    def test_attach_and_meta(self):
+        boards = L.build_boards(
+            [raw_stock(ticker="000001", thscode="000001.SZ"), raw_stock(ticker="000002", thscode="000002.SZ")],
+            [],
+            [],
+        )
+        details = {
+            "000001": {
+                "rangeDays": 1,
+                "buyDepartments": [{"name": "深股通专用", "tag": "northbound", "label": "北向", "count": 1}],
+                "sellDepartments": [],
+                "northbound": {"buy": True, "sell": False},
+            },
+            "000002": {
+                "rangeDays": 1,
+                "buyDepartments": [],
+                "sellDepartments": [{"name": "机构专用", "tag": "institution", "label": "机构", "count": 1}],
+                "northbound": {"buy": False, "sell": False},
+            },
+        }
+        L.attach_seat_details(boards, details)
+        meta = L.build_seat_detail_meta(boards, 20)
+        self.assertEqual(meta, {
+            "topN": 20, "covered": 2, "northboundCount": 1,
+            "northboundBuyCount": 1, "northboundSellCount": 0,
+        })
+        self.assertTrue(boards["all"]["stocks"][0]["seatDetail"]["northbound"]["buy"])
+        self.assertIn("seatDetail", boards["all"]["stocks"][1])
+
+
+class LadderTest(unittest.TestCase):
+    def _raw(self):
+        return {
+            "window": {"length": 2},
+            "item": [
+                {
+                    "date": "2026-12-18",
+                    "boards": {
+                        "two_board": [
+                            {"thscode": "000001.SZ", "ticker": "000001", "name": "甲", "board_num": 2, "seal_nextday": None},
+                            {"thscode": "000002.SZ", "ticker": "000002", "name": "乙", "board_num": 2, "seal_nextday": None},
+                        ],
+                        "three_board": [
+                            {"thscode": "000003.SZ", "ticker": "000003", "name": "丙", "board_num": 3, "seal_nextday": None},
+                        ],
+                        "four_board": [], "five_board": [], "six_board": [], "seven_over": [],
+                    },
+                },
+                {
+                    "date": "2026-12-17",
+                    "boards": {
+                        "two_board": [
+                            {"thscode": "000004.SZ", "ticker": "000004", "name": "丁", "board_num": 2, "seal_nextday": True},
+                            {"thscode": "000005.SZ", "ticker": "000005", "name": "戊", "board_num": 2, "seal_nextday": False},
+                        ],
+                        "three_board": [], "four_board": [], "five_board": [], "six_board": [], "seven_over": [],
+                    },
+                },
+            ],
+        }
+
+    def test_build_ladder(self):
+        ladder = L.build_ladder(self._raw(), "2026-12-18")
+        self.assertEqual(ladder["windowLength"], 2)
+        self.assertEqual([d["tradeDate"] for d in ladder["days"]], ["2026-12-17", "2026-12-18"])
+        d17, d18 = ladder["days"]
+        self.assertEqual(d17["total"], 2)
+        self.assertEqual(d17["maxBoard"], 2)
+        self.assertAlmostEqual(d17["promotionRate"], 0.5)
+        self.assertEqual(d18["total"], 3)
+        self.assertEqual(d18["maxBoard"], 3)
+        self.assertEqual(d18["counts"]["2"], 2)
+        self.assertEqual(d18["counts"]["3"], 1)
+        self.assertIsNone(d18["promotionRate"])
+        self.assertEqual([b["boardNum"] for b in ladder["today"]["boards"]], [3, 2])
+        self.assertEqual(ladder["today"]["maxBoard"], 3)
+        self.assertEqual([s["name"] for s in ladder["today"]["boards"][1]["stocks"]], ["甲", "乙"])
+
+    def test_build_ladder_missing(self):
+        self.assertIsNone(L.build_ladder(None, "2026-12-18"))
+        ladder = L.build_ladder(self._raw(), "2026-12-21")
+        self.assertIsNone(ladder["today"])
+        self.assertEqual(len(ladder["days"]), 2)
 
 
 if __name__ == "__main__":

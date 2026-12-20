@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -101,9 +102,11 @@ def build_payload(
     now: datetime,
     boards_raw: Dict[str, Dict[str, Any]],
     pools_raw: Optional[Dict[str, Any]] = None,
+    extras_raw: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """把三份榜单 + 涨跌停池/情绪统计组装为 longhu.json 结构。"""
+    """把三份榜单 + 涨跌停池/情绪统计 + Top N 席位明细 + 连板天梯组装为 longhu.json。"""
     pools = pools_raw or {}
+    extras = extras_raw or {}
     up_items = pools.get("limit_up") or []
     break_items = pools.get("limit_break") or []
     down_items = pools.get("limit_down") or []
@@ -116,9 +119,19 @@ def build_payload(
     limit_board = L.build_limit_board(up_items, break_items, down_items)
     L.enrich_boards(boards, limit_board)
 
+    seat_details: Dict[str, Dict[str, Any]] = {}
+    for ticker, items in (extras.get("seat_details") or {}).items():
+        detail = L.build_seat_detail(items)
+        if detail:
+            seat_details[str(ticker)] = detail
+    if seat_details:
+        L.attach_seat_details(boards, seat_details)
+
     summary = L.build_summary(boards, exclude_bond=False)
     summary_ex_bond = L.build_summary(boards, exclude_bond=True)
     sentiment = L.build_sentiment(pools.get("statistics"), up_items, break_items, down_items)
+    seat_detail_meta = L.build_seat_detail_meta(boards, extras.get("seat_detail_top"))
+    ladder = L.build_ladder(extras.get("ladder"), trade_date)
     return {
         "schemaVersion": 1,
         "generatedAt": iso(now),
@@ -128,6 +141,8 @@ def build_payload(
         "sentiment": sentiment,
         "summary": summary,
         "summaryExBond": summary_ex_bond,
+        "seatDetailMeta": seat_detail_meta,
+        "ladder": ladder,
         "boards": boards,
     }
 
@@ -168,6 +183,44 @@ def fetch_pools(client: ThsClient, trade_date: str) -> Dict[str, Any]:
     except ThsApiError as exc:
         print(f"  ! limit-up-statistics 获取失败（{exc}），情绪统计由三池数量兜底")
     return pools
+
+
+def fetch_seat_details(
+    client: ThsClient,
+    boards_raw: Dict[str, Dict[str, Any]],
+    trade_date: str,
+    top_n: int,
+) -> Dict[str, List[Dict[str, Any]]]:
+    """按 |净额| 取前 N 只 A 股，抓买卖前五席位（每只 1 请求；失败逐只跳过，不阻塞主体）。"""
+    if top_n <= 0:
+        return {}
+    boards = L.build_boards(
+        boards_raw["all"].get("stock_items") or [],
+        boards_raw["org"].get("stock_items") or [],
+        boards_raw["hot_money"].get("hot_money_items") or [],
+    )
+    candidates = [
+        s for s in (boards.get("all", {}).get("stocks") or [])
+        if s.get("thscode") and not s.get("isBond")
+    ]
+    candidates.sort(key=lambda s: abs(s.get("netValue") or 0.0), reverse=True)
+    picked = candidates[:top_n]
+    result: Dict[str, List[Dict[str, Any]]] = {}
+    for idx, stock in enumerate(picked):
+        if idx > 0:
+            time.sleep(U.LONGHU_SEAT_DETAIL_SLEEP_SEC)
+        try:
+            resp = client.dragon_tiger_stock_institution(str(stock["thscode"]), date=trade_date)
+        except ThsDailyLimitError as exc:
+            print(f"  ! 席位明细触发日限额（{exc}），已抓取 {len(result)} 只后停止")
+            break
+        except ThsApiError as exc:
+            print(f"  ! 席位明细获取失败 {stock.get('ticker')}（{exc}），跳过")
+            continue
+        items = resp.get("item") or []
+        if items:
+            result[str(stock["ticker"])] = items
+    return result
 
 
 def fetch_boards_raw(client: ThsClient, trade_date: str) -> Dict[str, Dict[str, Any]]:
@@ -307,6 +360,10 @@ def parse_args() -> argparse.Namespace:
         help="历史明细回补：补齐最近 N 个交易日的完整归档 longhu/<date>.json（每缺一天约 +7 请求）",
     )
     parser.add_argument("--force-refresh-detail", action="store_true", help="历史明细回补时覆盖已存在的归档")
+    parser.add_argument(
+        "--seat-detail-top", type=int, default=U.LONGHU_SEAT_DETAIL_TOP_N,
+        help=f"买卖前五席位抽样数量（按 |净额| 取前 N 只，每只 1 请求；0 关闭；默认 {U.LONGHU_SEAT_DETAIL_TOP_N}）",
+    )
     return parser.parse_args()
 
 
@@ -378,7 +435,25 @@ def main() -> int:
             f"  涨跌停池：涨停 {len(pools_raw['limit_up'])} / 炸板 {len(pools_raw['limit_break'])} / "
             f"跌停 {len(pools_raw['limit_down'])}；封板率 {stats.get('seal_rate')}"
         )
-        latest = build_payload(actual_trade_date, now, boards_raw, pools_raw)
+        # 连板天梯（近 30 日，1 请求）+ Top N 买卖前五席位明细（每只 1 请求；失败降级）
+        extras_raw: Dict[str, Any] = {
+            "ladder": None,
+            "seat_details": {},
+            "seat_detail_top": max(0, args.seat_detail_top),
+        }
+        try:
+            extras_raw["ladder"] = client.limit_up_ladder()
+        except ThsApiError as exc:
+            print(f"  ! limit-up-ladder 获取失败（{exc}），连板天梯面板本轮隐藏")
+        if args.seat_detail_top > 0:
+            extras_raw["seat_details"] = fetch_seat_details(
+                client, boards_raw, actual_trade_date, args.seat_detail_top
+            )
+            print(
+                f"  买卖前五席位抽样：覆盖 {len(extras_raw['seat_details'])} 只"
+                f"（按 |净额| 取前 {args.seat_detail_top} 只，不含可转债）"
+            )
+        latest = build_payload(actual_trade_date, now, boards_raw, pools_raw, extras_raw)
 
         ready, message = L.evaluate_readiness(
             latest["summary"]["stockCount"], actual_trade_date, now.strftime("%Y-%m-%d"), now.hour

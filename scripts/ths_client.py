@@ -213,6 +213,21 @@ class ThsClient:
         """涨停强度与晋级统计：GET /api/a-share/special-data/limit-up-statistics（封板率/开板家数/连板分布）"""
         return self.get("/api/a-share/special-data/limit-up-statistics", {"date_ms": int(date_ms)})
 
+    def limit_up_ladder(self) -> Dict[str, Any]:
+        """连板天梯：GET /api/a-share/special-data/limit-up-ladder（无入参，返回近 30 个交易日连板梯队）"""
+        return self.get("/api/a-share/special-data/limit-up-ladder")
+
+    def dragon_tiger_stock_institution(
+        self, thscode: str, date: Optional[str] = None, range_days: Optional[int] = None
+    ) -> Dict[str, Any]:
+        """个股买卖前五席位明细：GET /api/a-share/special-data/dragon-tiger-stock-institution（无单席位金额）"""
+        params: Dict[str, Any] = {"thscode": thscode}
+        if date:
+            params["date"] = date
+        if range_days:
+            params["range_days"] = range_days
+        return self.get("/api/a-share/special-data/dragon-tiger-stock-institution", params)
+
     def trading_days(self, start_date: Optional[str] = None, end_date: Optional[str] = None) -> Dict[str, Any]:
         """A 股交易日历：GET /api/a-share/calendar/trading-days（yyyyMMdd）"""
         params: Dict[str, Any] = {}

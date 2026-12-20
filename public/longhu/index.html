@@ -232,6 +232,27 @@
     .history-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
     .history-svg { width: 100%; height: auto; display: block; }
     .history-empty { color: var(--faint); font-size: 11.5px; padding: 6px 0; }
+    .badge.northbound { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; font-weight: 600; }
+    .detail-section { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line); }
+    .dept-group { margin-top: 6px; }
+    .dept-title { font-size: 11px; color: var(--muted); margin-bottom: 4px; line-height: 1.5; }
+    .dept-list { display: flex; flex-wrap: wrap; gap: 4px; }
+    .dept-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 7px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--line); color: var(--text); max-width: 100%; }
+    .dept-chip.northbound { background: #e0f2fe; border-color: #bae6fd; color: #0369a1; font-weight: 600; }
+    .dept-chip.institution { background: #ede9fe; border-color: #ddd6fe; color: #5b21b6; }
+    .dept-chip.lhasa { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
+    .dept-badge { font-size: 9.5px; padding: 0 4px; border-radius: 999px; background: rgba(15, 23, 42, 0.07); }
+    .detail-note { font-size: 10.5px; color: var(--faint); margin-top: 6px; line-height: 1.5; }
+    .ladder-panel { margin-bottom: 14px; }
+    .ladder-body { padding: 0 15px 12px; }
+    .ladder-today { margin-bottom: 6px; }
+    .ladder-row { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; border-bottom: 1px dashed rgba(226, 232, 240, 0.8); }
+    .ladder-row:last-child { border-bottom: none; }
+    .ladder-level { flex: 0 0 42px; font-size: 11.5px; font-weight: 700; color: var(--up); padding-top: 2px; }
+    .ladder-stocks { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+    .ladder-chip { font-size: 11px; padding: 2px 7px; border-radius: 7px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; white-space: nowrap; }
+    .ladder-sub { font-size: 11px; color: var(--faint); margin-bottom: 4px; }
+    .ladder-chart-title { font-size: 11px; color: var(--muted); margin: 8px 0 2px; }
     .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 16px 4px 0; font-size: 11px; color: var(--faint); line-height: 1.7; }
     .foot b { color: var(--muted); font-weight: 600; }
 
@@ -312,6 +333,20 @@
     </div>
   </article>
 
+  <article class="panel ladder-panel hidden" id="ladderPanel">
+    <header class="panel-head">
+      <div>
+        <div class="panel-title">连板天梯 · 近 30 日</div>
+        <div class="panel-sub" id="ladderSub">今日连板梯队 + 近 30 日连板家数（2 板及以上；柱色越深最高板越高）</div>
+      </div>
+    </header>
+    <div class="ladder-body">
+      <div class="ladder-today" id="ladderToday"></div>
+      <div class="ladder-chart-title">近 30 日连板家数走势</div>
+      <div id="ladderChart"></div>
+    </div>
+  </article>
+
   <section class="layout">
     <article class="panel">
       <header class="panel-head">
@@ -345,6 +380,7 @@
           <option value="resonance_sell">机构游资共振卖出</option>
         </select>
         <button type="button" class="toggle-btn" id="exBondBtn" aria-pressed="false">排除可转债</button>
+        <button type="button" class="toggle-btn" id="nbOnlyBtn" aria-pressed="false">仅北向现身</button>
       </div>
       <div class="flow-list" id="flowList" aria-live="polite"></div>
       <div class="panel-foot">
@@ -418,6 +454,7 @@
     selectedKey: null,
     selectedSeat: null,
     exBond: false,
+    nbOnly: false,
     gameFilter: 'all',
     search: '',
     viewDate: 'latest',
@@ -639,6 +676,10 @@
       const seal = isNum(sent.sealRate) ? ` / 封板率 <b>${(sent.sealRate * 100).toFixed(1)}%</b>` : '';
       parts.push(`情绪：涨停 <b>${esc(sent.limitUpCount)}</b> / 跌停 <b>${esc(sent.downCount ?? '—')}</b> / 炸板 <b>${esc(sent.breakCount ?? '—')}</b>${seal}`);
     }
+    const sdMeta = d.seatDetailMeta;
+    if (sdMeta && sdMeta.covered > 0 && sdMeta.northboundCount > 0) {
+      parts.push(`买卖前五席位抽样（Top ${esc(sdMeta.topN ?? sdMeta.covered)}，覆盖 ${esc(sdMeta.covered)} 只）中 <b>${esc(sdMeta.northboundCount)}</b> 只现身北向（买 ${esc(sdMeta.northboundBuyCount)} / 卖 ${esc(sdMeta.northboundSellCount)}）`);
+    }
     if (etf && etf.marketSummary && isNum(etf.marketSummary.totalEstNetInflow) && isNum(summary.orgNet)) {
       const etfSign = Number(etf.marketSummary.totalEstNetInflow) >= 0 ? 1 : -1;
       const orgSign = Number(summary.orgNet) >= 0 ? 1 : -1;
@@ -766,6 +807,90 @@
     box.innerHTML = `<svg class="history-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="近 10 日全榜净额与机构净额走势">${svgParts.join('')}</svg>`;
   }
 
+  function shortDeptName(name) {
+    let text = String(name || '')
+      .replace('证券股份有限公司', '·')
+      .replace('股份有限公司', '·')
+      .replace('证券营业部', '')
+      .replace('营业部', '');
+    const idx = text.indexOf('·');
+    if (idx > 0) {
+      const head = text.slice(0, idx);
+      const tail = text.slice(idx + 1);
+      return head + '·' + (tail.length > 12 ? tail.slice(0, 12) + '…' : tail);
+    }
+    return text.length > 16 ? text.slice(0, 16) + '…' : text;
+  }
+
+  function renderLadder() {
+    const panel = $('ladderPanel');
+    const todayEl = $('ladderToday');
+    const chartEl = $('ladderChart');
+    const ladder = state.data && state.data.ladder;
+    const days = ladder && Array.isArray(ladder.days) ? ladder.days : [];
+    if (!ladder || days.length < 2) {
+      panel.classList.add('hidden');
+      todayEl.innerHTML = '';
+      chartEl.innerHTML = '';
+      return;
+    }
+    panel.classList.remove('hidden');
+
+    const today = ladder.today;
+    if (today && today.boards && today.boards.length) {
+      todayEl.innerHTML = today.boards.map((b) => {
+        const stocks = b.stocks || [];
+        if (!stocks.length) return '';
+        return `<div class="ladder-row">
+          <div class="ladder-level">${esc(b.boardNum)}板</div>
+          <div class="ladder-stocks">${stocks.map((st) => `<span class="ladder-chip" title="${esc(st.thscode || st.ticker || '')}">${esc(st.name)}</span>`).join('')}</div>
+        </div>`;
+      }).join('');
+    } else {
+      todayEl.innerHTML = `<div class="ladder-sub">当日连板梯队暂无数据（显示近 ${days.length} 日统计）</div>`;
+    }
+
+    const todayDay = days[days.length - 1];
+    const prevPromo = [...days].reverse().find((d) => isNum(d.promotionRate));
+    $('ladderSub').textContent = `今日连板 ${todayDay.total} 只（最高 ${todayDay.maxBoard} 板）`
+      + (prevPromo ? ` · ${String(prevPromo.tradeDate || '').slice(5)} 连板股次日封板率 ${(prevPromo.promotionRate * 100).toFixed(0)}%` : '')
+      + ' · 柱色越深最高板越高';
+
+    const W = Math.max(300, Math.round(chartEl.clientWidth || 740));
+    const H = 160;
+    const padL = W < 520 ? 30 : 34;
+    const padR = 10;
+    const padT = 14;
+    const padB = 22;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const maxTotal = Math.max(1, ...days.map((d) => Number(d.total) || 0));
+    const maxBoardAll = Math.max(2, ...days.map((d) => Number(d.maxBoard) || 0));
+    const step = plotW / days.length;
+    const barW = Math.max(2, step * 0.62);
+    const svgParts = [];
+    days.forEach((d, i) => {
+      const total = Number(d.total) || 0;
+      const maxBoard = Number(d.maxBoard) || 0;
+      const h = (total / maxTotal) * plotH;
+      const x = padL + i * step + (step - barW) / 2;
+      const y = padT + plotH - h;
+      const intensity = maxBoardAll <= 2 ? 0 : (maxBoard - 2) / (maxBoardAll - 2);
+      const color = intensity >= 0.66 ? '#e11d48' : intensity >= 0.33 ? '#fb7185' : '#fecdd3';
+      const promo = isNum(d.promotionRate) ? ` · 次日封板率 ${(d.promotionRate * 100).toFixed(0)}%` : '';
+      const tip = `${d.tradeDate}：连板 ${total} 只（最高 ${maxBoard} 板）${promo}`;
+      svgParts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0.5, h).toFixed(1)}" rx="1.5" fill="${color}"><title>${esc(tip)}</title></rect>`);
+    });
+    svgParts.push(`<line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#e2e8f0" stroke-width="1"/>`);
+    svgParts.push(`<text x="${padL - 5}" y="${padT + 8}" text-anchor="end" font-size="10" fill="#94a3b8">${maxTotal}</text>`);
+    svgParts.push(`<text x="${padL - 5}" y="${padT + plotH}" text-anchor="end" font-size="10" fill="#94a3b8">0</text>`);
+    days.forEach((d, i) => {
+      if (i % 5 !== 0 && i !== days.length - 1) return;
+      svgParts.push(`<text x="${(padL + i * step + step / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#94a3b8">${esc(String(d.tradeDate || '').slice(5))}</text>`);
+    });
+    chartEl.innerHTML = `<svg class="history-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="近 30 日连板家数走势">${svgParts.join('')}</svg>`;
+  }
+
   function renderMetrics() {
     const s = activeSummary();
     const active = s.activeSeat || null;
@@ -853,6 +978,10 @@
     const allBoardStocks = currentBoard().stocks || [];
     const filtered = allBoardStocks.filter((s) => {
       if (state.exBond && s.isBond) return false;
+      if (state.nbOnly) {
+        const nb = s.seatDetail && s.seatDetail.northbound;
+        if (!nb || (!nb.buy && !nb.sell)) return false;
+      }
       if (state.gameFilter !== 'all' && (!s.gameTag || s.gameTag.key !== state.gameFilter)) return false;
       return searchMatch(s, q);
     });
@@ -885,6 +1014,11 @@
           }
           if (s.isBond) badges.push('<span class="badge bond">转债</span>');
           if (s.gameTag) badges.push(`<span class="badge game ${esc(s.gameTag.key)}">${esc(s.gameTag.label)}</span>`);
+          const nb = s.seatDetail && s.seatDetail.northbound;
+          if (nb && (nb.buy || nb.sell)) {
+            const nbText = nb.buy && nb.sell ? '北向双向' : nb.buy ? '北向买入' : '北向卖出';
+            badges.push(`<span class="badge northbound" title="买卖前五席位含深股通/沪股通专用（Top N 抽样，非全市场北向净流入）">${nbText}</span>`);
+          }
           return `<div class="flow-item${active}" role="button" tabindex="0" data-key="${esc(key)}" aria-pressed="${state.selectedKey === key}">
             <div class="flow-main">
               <div class="flow-name"><b title="${esc(s.name)}">${esc(s.name)}</b>${badges.join('')}</div>
@@ -903,10 +1037,11 @@
     const boardName = BOARD_LABEL[state.board] || '';
     const filteredNote = stocks.length !== allBoardStocks.length ? ` / 总 ${allBoardStocks.length} 只` : '';
     const exNote = state.exBond ? ' · 已排除可转债' : '';
+    const nbNote = state.nbOnly ? ' · 仅北向现身（Top N 抽样）' : '';
     const suffix = stocks.length > DEFAULT_LIMIT
       ? (state.expanded ? '（已展开全部）' : `（显示前 ${DEFAULT_LIMIT} 只）`)
       : '';
-    $('flowCount').textContent = `${boardName} · 共 ${stocks.length} 只${filteredNote}${exNote}${suffix}`;
+    $('flowCount').textContent = `${boardName} · 共 ${stocks.length} 只${filteredNote}${exNote}${nbNote}${suffix}`;
     const more = $('toggleMore');
     more.classList.toggle('hidden', stocks.length <= DEFAULT_LIMIT);
     more.textContent = state.expanded ? '收起' : `展开全部（${stocks.length}）`;
@@ -1020,7 +1155,26 @@
       const reason = s.limitReason && !reasonDuplicate ? `<div class="detail-tags"><span class="tag reason">题材/涨跌停原因：${esc(s.limitReason)}</span></div>` : '';
       const seats = (s.seats || []).map((n) => `<span class="tag">席位：${esc(n)}</span>`).join('');
       const concepts = (s.concepts || []).map((n) => `<span class="tag">${esc(n)}</span>`).join('');
-      bodyEl.innerHTML = `<div class="detail-grid">${parts.join('')}</div>${limitTags.length ? `<div class="detail-tags">${limitTags.join('')}</div>` : ''}${reason}${seats ? `<div class="detail-tags">${seats}</div>` : ''}${concepts ? `<div class="detail-tags">${concepts}</div>` : ''}`;
+
+      // 买卖前五席位（Top N 抽样，无单席位金额）+ 营业部标签
+      let seatHtml = '';
+      const sd = s.seatDetail;
+      if (sd) {
+        const deptChips = (list) => (list || []).map((dp) =>
+          `<span class="dept-chip ${esc(dp.tag)}" title="${esc(dp.name)}">${esc(shortDeptName(dp.name))}${dp.count > 1 ? ` ×${dp.count}` : ''}<span class="dept-badge">${esc(dp.label)}</span></span>`
+        ).join('');
+        const nb = sd.northbound || {};
+        const nbNote = nb.buy || nb.sell
+          ? ` · 北向：${nb.buy && nb.sell ? '买入+卖出席位均现身' : nb.buy ? '买入席位现身' : '卖出席位现身'}`
+          : '';
+        seatHtml = `<div class="detail-section">
+          <div class="dept-title">买卖前五席位（Top N 抽样 · 无单席位金额 · ${esc(rangeLabel(sd.rangeDays))}口径${nbNote ? esc(nbNote) : ''}）</div>
+          <div class="dept-group"><div class="dept-title">买入前五</div><div class="dept-list">${deptChips(sd.buyDepartments) || '<span class="detail-empty">—</span>'}</div></div>
+          <div class="dept-group"><div class="dept-title">卖出前五</div><div class="dept-list">${deptChips(sd.sellDepartments) || '<span class="detail-empty">—</span>'}</div></div>
+          <div class="detail-note">营业部标签为名称启发式识别（北向=深股通/沪股通专用；机构=机构专用；拉萨系=东方财富拉萨营业部），仅供参考。</div>
+        </div>`;
+      }
+      bodyEl.innerHTML = `<div class="detail-grid">${parts.join('')}</div>${limitTags.length ? `<div class="detail-tags">${limitTags.join('')}</div>` : ''}${reason}${seats ? `<div class="detail-tags">${seats}</div>` : ''}${concepts ? `<div class="detail-tags">${concepts}</div>` : ''}${seatHtml}`;
       return;
     }
 
@@ -1086,11 +1240,14 @@
     renderMetrics();
     renderMood();
     renderHistory();
+    renderLadder();
     renderFlow();
     renderSeats();
     renderDetail();
     const exBtn = $('exBondBtn');
     if (exBtn) exBtn.setAttribute('aria-pressed', String(state.exBond));
+    const nbBtn = $('nbOnlyBtn');
+    if (nbBtn) nbBtn.setAttribute('aria-pressed', String(state.nbOnly));
   }
 
   // 事件绑定
@@ -1150,6 +1307,11 @@
   });
   $('exBondBtn').addEventListener('click', () => {
     state.exBond = !state.exBond;
+    state.expanded = false;
+    renderAll();
+  });
+  $('nbOnlyBtn').addEventListener('click', () => {
+    state.nbOnly = !state.nbOnly;
     state.expanded = false;
     renderAll();
   });

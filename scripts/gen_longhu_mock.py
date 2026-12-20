@@ -190,6 +190,92 @@ def build_raw(rng: random.Random):
     return all_items, org_items, seats, pools
 
 
+MOCK_BRANCHES = [
+    "国泰海通证券股份有限公司上海松江区中山东路证券营业部",
+    "平安证券股份有限公司浙江分公司",
+    "国信证券股份有限公司四川分公司",
+    "东方财富证券股份有限公司拉萨金融城南环路证券营业部",
+    "中国银河证券股份有限公司无锡梁溪路证券营业部",
+]
+
+
+def build_mock_seat_details(rng: random.Random, all_items: List[Dict[str, Any]], trade_date: str) -> Dict[str, Any]:
+    """Mock：按 |净额| 取前 20 只 A 股，生成买卖前五席位（含北向/机构/拉萨系）。"""
+    unique: Dict[str, Dict[str, Any]] = {}
+    for item in all_items:
+        if item.get("thscode") and L._int_or_none(item.get("ticker")) is not None:
+            unique.setdefault(str(item["ticker"]), item)
+    picked = sorted(unique.values(), key=lambda s: abs(s.get("net_value") or 0.0), reverse=True)[:20]
+    details: Dict[str, Any] = {}
+    for idx, stock in enumerate(picked):
+        buy: List[Dict[str, Any]] = []
+        sell: List[Dict[str, Any]] = []
+        if idx % 3 in (0, 1):
+            buy.append({"name": "深股通专用", "department_id": "a3f4c2ec68cc685c"})
+        buy.append({"name": rng.choice(MOCK_BRANCHES), "department_id": f"T{idx:06d}"})
+        for _ in range(rng.randint(0, 2)):
+            buy.append({"name": "机构专用", "department_id": "THS59"})
+        if idx % 2 == 0:
+            sell.append({"name": "深股通专用", "department_id": "a3f4c2ec68cc685c"})
+        sell.append({"name": rng.choice(MOCK_BRANCHES), "department_id": f"S{idx:06d}"})
+        for _ in range(rng.randint(1, 3)):
+            sell.append({"name": "机构专用", "department_id": "THS59"})
+        details[str(stock["ticker"])] = [{
+            "range_days": stock.get("range_days", 1),
+            "start_date": trade_date,
+            "end_date": trade_date,
+            "buy_departments": buy,
+            "sell_departments": sell,
+        }]
+    return details
+
+
+def build_mock_ladder(rng: random.Random, trade_day: datetime, up_items: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Mock：近 30 个交易日连板天梯（今日由涨停池连板生成，历史随机）。"""
+    picked = []
+    cursor = trade_day
+    while len(picked) < 30:
+        if cursor.weekday() < 5:
+            picked.append(cursor)
+        cursor -= timedelta(days=1)
+    picked.reverse()
+    days = []
+    for day in picked[:-1]:
+        counts = {
+            "2": rng.randint(2, 9), "3": rng.randint(0, 4), "4": rng.randint(0, 2),
+            "5": rng.randint(0, 1), "6": 1 if rng.random() < 0.15 else 0, "7": 1 if rng.random() < 0.08 else 0,
+        }
+        total = sum(counts.values())
+        max_board = max([int(k) for k, v in counts.items() if v > 0] or [2])
+        days.append({
+            "tradeDate": day.strftime("%Y-%m-%d"), "total": total, "maxBoard": max_board,
+            "counts": counts, "promotionRate": round(rng.uniform(0.2, 0.6), 4),
+        })
+    grouped: Dict[int, List[Dict[str, Any]]] = {}
+    for item in up_items or []:
+        cnt = int(item.get("continue_day_cnt") or 1)
+        if cnt < 2:
+            continue
+        grouped.setdefault(cnt, []).append({
+            "ticker": item.get("ticker"), "thscode": item.get("thscode"),
+            "name": item.get("name"), "sealNextday": None,
+        })
+    today_boards = [{"boardNum": lvl, "stocks": grouped[lvl]} for lvl in sorted(grouped.keys(), reverse=True)]
+    today_total = sum(len(v) for v in grouped.values())
+    today_counts = {str(lvl): len(grouped.get(lvl, [])) for lvl in (2, 3, 4, 5, 6, 7)}
+    today_max = max(grouped.keys()) if grouped else 0
+    today_str = trade_day.strftime("%Y-%m-%d")
+    days.append({
+        "tradeDate": today_str, "total": today_total, "maxBoard": today_max,
+        "counts": today_counts, "promotionRate": None,
+    })
+    return {
+        "windowLength": len(days),
+        "days": days,
+        "today": {"tradeDate": today_str, "maxBoard": today_max, "boards": today_boards},
+    }
+
+
 def generate() -> Dict[str, Any]:
     rng = random.Random(SEED)
     all_items, org_items, seats, pools = build_raw(rng)
@@ -204,17 +290,30 @@ def generate() -> Dict[str, Any]:
     trade_day = now
     if now.weekday() >= 5:  # 周末回退到最近周五
         trade_day = now - timedelta(days=now.weekday() - 4)
+    trade_date = trade_day.strftime("%Y-%m-%d")
+
+    seat_details: Dict[str, Any] = {}
+    seat_raw = build_mock_seat_details(rng, all_items, trade_date)
+    for ticker, items in seat_raw.items():
+        detail = L.build_seat_detail(items)
+        if detail:
+            seat_details[ticker] = detail
+    L.attach_seat_details(boards, seat_details)
+    seat_detail_meta = L.build_seat_detail_meta(boards, 20)
+    ladder = build_mock_ladder(rng, trade_day, pools["limit_up"])
 
     return {
         "schemaVersion": 1,
         "generatedAt": now.isoformat(timespec="seconds"),
-        "tradeDate": trade_day.strftime("%Y-%m-%d"),
+        "tradeDate": trade_date,
         "isMock": True,
         "source": "mock-generator",
         "notes": "演示数据：由 scripts/gen_longhu_mock.py 生成，非真实龙虎榜。",
         "sentiment": sentiment,
         "summary": summary,
         "summaryExBond": summary_ex_bond,
+        "seatDetailMeta": seat_detail_meta,
+        "ladder": ladder,
         "boards": boards,
     }
 
