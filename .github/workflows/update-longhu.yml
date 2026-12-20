@@ -1,0 +1,98 @@
+name: update-longhu
+
+# 龙虎榜（机构与游资观察）：交易日盘后 16:00 / 17:30 / 19:00 三轮抓取（北京时间 → UTC -8h）
+# 16:00 → 08:00 UTC；17:30 → 09:30 UTC；19:00 → 11:00 UTC（最终轮）
+on:
+  schedule:
+    - cron: '0 8 * * 1-5'    # 16:00 北京时间
+    - cron: '30 9 * * 1-5'   # 17:30 北京时间
+    - cron: '0 11 * * 1-5'   # 19:00 北京时间（最终轮）
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '指定交易日 yyyy-MM-dd（回补/调试，留空自动）'
+        required: false
+        default: ''
+      force:
+        description: '忽略非交易日 / 16:00 发布时间限制（调试用）'
+        required: false
+        default: 'false'
+      dry_run:
+        description: '只计算不写入（调试用）'
+        required: false
+        default: 'false'
+
+concurrency:
+  # 与 update-data 共用同一组：串行化，避免两个 workflow 同时 amend+force push data 分支冲突
+  group: update-data
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update-longhu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout main（脚本）
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Checkout data 分支到 data-branch/（不存在则初始化孤儿分支）
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch --no-tags origin data
+            git worktree add --detach data-branch origin/data
+            cd data-branch
+            git checkout -B data
+          else
+            echo "data 分支不存在，初始化孤儿分支"
+            git worktree add --detach data-branch
+            cd data-branch
+            git checkout --orphan data
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+
+      - name: Fetch longhu & compute
+        id: fetch
+        env:
+          THS_API_KEY: ${{ secrets.THS_API_KEY }}
+          DATE_ARG: ${{ inputs.date }}
+          FORCE_FLAG: ${{ inputs.force == 'true' && '--force' || '' }}
+          DRY_RUN_FLAG: ${{ inputs.dry_run == 'true' && '--dry-run' || '' }}
+        run: |
+          set -euo pipefail
+          EXTRA=""
+          if [ -n "$DATE_ARG" ]; then EXTRA="--date $DATE_ARG"; fi
+          python scripts/fetch_longhu.py --data-dir data-branch $EXTRA $FORCE_FLAG $DRY_RUN_FLAG
+
+      # 即使抓取失败，也把 longhu_status.json 推到 data 分支便于排查（longhu.json 保持上次成功数据）
+      - name: Commit & push data 分支（amend + force，保持单提交）
+        if: ${{ always() && steps.fetch.outcome != 'skipped' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run == 'true') }}
+        run: |
+          set -euo pipefail
+          cd data-branch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "数据无变化，跳过提交"
+            exit 0
+          fi
+          MSG="longhu: $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M') snapshot"
+          if git rev-parse --verify HEAD >/dev/null 2>&1; then
+            git commit --amend -m "$MSG"
+          else
+            git commit -m "$MSG"
+          fi
+          git push --force origin HEAD:data

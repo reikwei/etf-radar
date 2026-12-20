@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "mock": "python scripts/gen_mock.py"
+    "mock": "python scripts/gen_mock.py && python scripts/gen_longhu_mock.py"
   },
   "dependencies": {
     "echarts": "^5.5.1",

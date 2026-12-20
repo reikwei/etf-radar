@@ -180,6 +180,17 @@ class ThsClient:
         """指数行情快照：GET /api/a-share-index/prices/snapshot（thscodes 必填）"""
         return self.get("/api/a-share-index/prices/snapshot", {"thscodes": ",".join(thscodes)})
 
+    def dragon_tiger_list(self, board_type: str = "all", date: Optional[str] = None) -> Dict[str, Any]:
+        """龙虎榜榜单：GET /api/a-share/special-data/dragon-tiger-list
+
+        board_type: all 全部榜 / org 机构榜 / hot_money 游资榜；
+        date: yyyy-MM-dd 且必须是交易日（省略时“今天是交易日则取上一个交易日”，盘后抓当日必须显式传）。
+        """
+        params: Dict[str, Any] = {"board_type": board_type}
+        if date:
+            params["date"] = date
+        return self.get("/api/a-share/special-data/dragon-tiger-list", params)
+
     def trading_days(self, start_date: Optional[str] = None, end_date: Optional[str] = None) -> Dict[str, Any]:
         """A 股交易日历：GET /api/a-share/calendar/trading-days（yyyyMMdd）"""
         params: Dict[str, Any] = {}

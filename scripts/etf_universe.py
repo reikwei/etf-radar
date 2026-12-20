@@ -148,3 +148,13 @@ HISTORY_FETCH_CALENDAR_DAYS = 60  # 拉历史时向前取的自然日跨度
 HISTORY_CHUNK_SIZE = 10       # /api/fund/market/historical-batch 单次最多 10 个
 SNAPSHOT_CHUNK_SIZE = 100     # /api/fund/market/snapshot 单次最多 100 个
 INTRADAY_RETENTION_DAYS = 10  # intraday/ 采样文件保留的交易日数
+
+# ---------------------------------------------------------------------------
+# 龙虎榜（机构与游资观察）—— 页面 etf.lq.hk/longhu/，盘后 16:00 / 17:30 / 19:00 三轮抓取
+# ---------------------------------------------------------------------------
+LONGHU_API_PATH = "/api/a-share/special-data/dragon-tiger-list"
+LONGHU_BOARD_TYPES = ("all", "org", "hot_money")  # 全部榜 / 机构榜 / 游资榜
+LONGHU_DEFAULT_DATE_CUTOFF_HOUR = 16  # 交易日 16:00 之后才允许抓取“当日”龙虎榜
+LONGHU_FINAL_RUN_HOUR = 19            # 19:00 及以后视为最终轮，不再设“未就绪”阈值
+LONGHU_EARLY_MIN_STOCK_COUNT = 20     # 16:00/17:30 早轮：全部榜去重股票数低于该值视为未发布完整，不覆盖旧快照
+LONGHU_ALLOWED_RANGE_DAYS = (1, 3, 10)  # 真实数据里除 1/3 日榜外还会出现 10 日榜（去重取最小值）

@@ -101,6 +101,14 @@ export default function App() {
             分钟由 GitHub Actions 抓取并写入最新快照 · 预估净申购为估算模型，非官方申赎数据 ·
             本页面仅用于个人学习与研究，不构成任何投资建议
           </div>
+          <div className="mt-2">
+            <a
+              href="./longhu/"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium text-rose-600 transition-colors hover:bg-rose-50 hover:text-rose-700"
+            >
+              龙虎榜机构与游资观察 →
+            </a>
+          </div>
           {visit.sitePv !== null && (
             <div className="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[11px] text-ink-400">
               <Eye size={12} className="text-ink-300" />

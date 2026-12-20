@@ -53,6 +53,12 @@
 - **已验证**：GitHub 海外 Runner 可正常访问 `fuyao.aicubes.cn`（`update-data` 首次运行 success，`data/latest.json` 为真实数据 `isMock:false`、`source:ths-fuyao`）；线上页面已成功拉取 `raw.githubusercontent.com/reikwei/etf-radar/data`。
 - **涉及文件**：`.github/workflows/update-data.yml`、`.github/workflows/deploy-pages.yml`、`README.md`。
 
+### [同花顺龙虎榜 API] range_days 不止 1/3、thscode 可空、date 省略默认上一交易日
+- **现象**：真实返回出现 `range_days=10` 的重复记录、`thscode=null` 的可转债（113712 圣晖转债）；`hot_money` 榜的 `stock_items` 恒为空；当天省略 `date` 会取“上一个交易日”。
+- **根因**：文档只列 1/3 日榜，实际还有 10 日榜；可转债无 thscode；游资榜只有 `hot_money_items[].rows`；默认日期按已完成交易日。
+- **解决方案**：按 `ticker` 去重并保留最小 `range_days`；游资榜股票列表由各席位 `rows` 聚合（累加 `hot_money_item_net_value`）；盘后抓当日必须显式传 `date`（交易日历算）；16:00/17:30 早轮 `stock_count < LONGHU_EARLY_MIN_STOCK_COUNT(20)` 不覆盖旧快照，19:00 最终轮写入。
+- **涉及文件**：`scripts/calc_longhu.py`、`scripts/fetch_longhu.py`、`scripts/etf_universe.py`。
+
 ### [前端渲染] 仪表盘分数被指针穿过；本地真实数据被标 Mock
 - **现象**：ECharts gauge 的 `detail` 与指针重叠；把真实 `latest.json` 放入 `public/data` 仍显示“演示数据（Mock）”。
 - **根因**：`detail` 位于圆心上方与指针路径重叠；`dataSource.ts` 回退分支强行 `isMock: true`。
@@ -96,6 +102,16 @@
 - **适用场景**：GitHub Pages 等纯静态站展示“本站总访问 / 访客 / 本页访问”，不引入官方 `busuanzi.pure.mini.js`（它直接按 id 写 DOM）。
 - **注意事项**：必须等 React 页脚挂载后再发 JSONP（官方脚本回调常早于 SPA 首屏挂载，数字填不进去）；`referrerPolicy='no-referrer-when-downgrade'` 带 Referer 按域名归类；6s 超时/失败静默隐藏；`localhost/127.0.0.1` 跳过不发请求；StrictMode 开发态会双发请求（生产不受影响）；“起始数字”通过 `VISIT_COUNTER_BASE` 基数叠加（仅展示层，全 0 即真实值）。
 
+### 龙虎榜数据层（抓取 + 纯函数汇总）
+- **位置/调用方式**：`scripts/calc_longhu.py`（`dedupe_stocks` / `build_boards` / `build_summary` / `evaluate_readiness`）+ `scripts/fetch_longhu.py`（`--data-dir`、`--date`、`--force`、`--dry-run`）；输出 `data` 分支 `longhu.json` + `longhu_status.json`。
+- **适用场景**：`update-longhu.yml` 盘后 16:00 / 17:30 / 19:00 三轮抓取；本地回补 `python scripts/fetch_longhu.py --data-dir .local-data --date 2026-12-18`。
+- **注意事项**：金额保留原始「元」、涨跌幅/比例保留小数，前端 `money()` 展示；`update-longhu.yml` 与 `update-data.yml` 共用 `concurrency: group: update-data`，避免并发 force push `data` 分支冲突。
+
+### 独立静态子页面（public/longhu/index.html）
+- **位置/调用方式**：`public/longhu/index.html` 自包含（内联 CSS/JS、无构建依赖），Vite 原样复制到 `dist/longhu/` → Pages 路径 `etf.lq.hk/longhu/`；数据读同一 `data` 分支 `longhu.json`（8s 超时回退 `./mock.json`）。
+- **适用场景**：需要挂在主站子目录、又不想动主站 Vite 多入口/路由的独立看板页。
+- **注意事项**：主站链接用相对路径 `./longhu/`，子页返回 `../`；纯 JS 渲染所有接口字符串必须 `esc()`，可点击行用 `role=button tabindex=0` + Enter/Space。
+
 ## 三、架构决策与约束备忘（Key Decisions）
 
 - **零服务器架构**：GitHub Actions 抓取 + GitHub Pages 前端 + `data` 孤儿分支（单 commit amend+force）。不采用每 5 分钟新 commit（历史膨胀）；不采用前端直连行情源（CORS、密钥泄露、限流）。
@@ -105,3 +121,4 @@
 - **口径单一来源**：阈值/权重/ETF 清单只在 `scripts/etf_universe.py`；前端仅保留图表着色所需的最小阈值副本并须同步。
 - **交易日与 20 日均线**：交易日由日历判定；`trade_date` 之前的历史 bar 才计入 20 日均线，保证休市日调试与交易时段口径一致。
 - **收盘缓冲区 30 分钟**：GitHub Actions cron 常延迟 5–20 分钟，`SESSION_BUFFER_END_MINUTES` 从 5 放宽到 30，避免 15:00 收盘快照因窗口校验被整轮跳过；15:00 后 `elapsed` 固定 240，`delta_minutes` 用 `elapsed` 差计算不会虚增。
+- **龙虎榜三轮抓取 + 未就绪保护**：交易日 16:00 / 17:30 / 19:00（UTC `0 8`、`30 9`、`0 11`，周一至周五）；16:00/17:30 早轮全部榜去重标的数 `< 20` 视为未发布完整、保留旧 `longhu.json`，19:00 最终轮不设门槛；`longhu.json` 只保留最新、不按日归档（避免 `data` 分支膨胀）。
