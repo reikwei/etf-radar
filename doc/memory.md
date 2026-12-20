@@ -99,3 +99,4 @@
 - **失败保护**：抓取失败绝不覆盖 `latest.json`；页面按 `generatedAt` 超 15 分钟显示“可能非最新”；失败状态写入 `fetch_status.json`。
 - **口径单一来源**：阈值/权重/ETF 清单只在 `scripts/etf_universe.py`；前端仅保留图表着色所需的最小阈值副本并须同步。
 - **交易日与 20 日均线**：交易日由日历判定；`trade_date` 之前的历史 bar 才计入 20 日均线，保证休市日调试与交易时段口径一致。
+- **收盘缓冲区 30 分钟**：GitHub Actions cron 常延迟 5–20 分钟，`SESSION_BUFFER_END_MINUTES` 从 5 放宽到 30，避免 15:00 收盘快照因窗口校验被整轮跳过；15:00 后 `elapsed` 固定 240，`delta_minutes` 用 `elapsed` 差计算不会虚增。

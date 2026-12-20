@@ -83,7 +83,7 @@ MORNING_END = (11, 30)
 AFTERNOON_START = (13, 0)
 AFTERNOON_END = (15, 0)
 TOTAL_TRADING_MINUTES = 240
-SESSION_BUFFER_END_MINUTES = 5  # 15:00 之后 5 分钟内仍允许一次收盘快照
+SESSION_BUFFER_END_MINUTES = 30  # 15:00 后 30 分钟内仍允许收盘快照（容忍 Actions 定时延迟 5–20 分钟）
 
 # ---------------------------------------------------------------------------
 # 三级异常爆量检测

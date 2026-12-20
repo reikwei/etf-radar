@@ -63,6 +63,9 @@ class TradingTimeTest(unittest.TestCase):
         self.assertTrue(C.is_in_fetch_window(15, 3))  # 收盘后 5 分钟缓冲
         self.assertFalse(C.is_in_fetch_window(15, 6))
         self.assertFalse(C.is_in_fetch_window(20, 0))
+        # 收盘缓冲区（生产使用 SESSION_BUFFER_END_MINUTES=30，容忍 Actions 定时延迟）
+        self.assertTrue(C.is_in_fetch_window(15, 20, U.SESSION_BUFFER_END_MINUTES))
+        self.assertFalse(C.is_in_fetch_window(15, 31, U.SESSION_BUFFER_END_MINUTES))
 
     def test_window_factor(self):
         self.assertEqual(C.window_factor(9, 30), 1.8)
