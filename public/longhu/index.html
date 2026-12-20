@@ -642,7 +642,10 @@
     if (etf && etf.marketSummary && isNum(etf.marketSummary.totalEstNetInflow) && isNum(summary.orgNet)) {
       const etfSign = Number(etf.marketSummary.totalEstNetInflow) >= 0 ? 1 : -1;
       const orgSign = Number(summary.orgNet) >= 0 ? 1 : -1;
-      parts.push(`<span class="recap-note">${etfSign === orgSign ? 'ETF 资金与龙虎榜机构净额同向' : 'ETF 资金与龙虎榜机构净额方向背离'}</span>`);
+      const alignText = etfSign === orgSign
+        ? (etfSign > 0 ? 'ETF 资金与龙虎榜机构净额同向净流入' : 'ETF 资金与龙虎榜机构净额同向净流出')
+        : 'ETF 资金与龙虎榜机构净额方向背离';
+      parts.push(`<span class="recap-note">${alignText}</span>`);
     }
     el.innerHTML = `<span class="recap-tag">一句话复盘</span><span>${parts.join('；')}</span>`;
     el.classList.remove('hidden');
@@ -1013,7 +1016,8 @@
         if (isNum(lb.turnoverRatioPct)) parts.push(kv('换手率（池口径）', `${esc(fmt(lb.turnoverRatioPct, 2))}%`));
         if (lb.limitUpReason) limitTags.push(`<span class="tag reason">涨停原因：${esc(lb.limitUpReason)}</span>`);
       }
-      const reason = s.limitReason ? `<div class="detail-tags"><span class="tag reason">题材/涨跌停原因：${esc(s.limitReason)}</span></div>` : '';
+      const reasonDuplicate = lb && lb.limitUpReason && s.limitReason === lb.limitUpReason;
+      const reason = s.limitReason && !reasonDuplicate ? `<div class="detail-tags"><span class="tag reason">题材/涨跌停原因：${esc(s.limitReason)}</span></div>` : '';
       const seats = (s.seats || []).map((n) => `<span class="tag">席位：${esc(n)}</span>`).join('');
       const concepts = (s.concepts || []).map((n) => `<span class="tag">${esc(n)}</span>`).join('');
       bodyEl.innerHTML = `<div class="detail-grid">${parts.join('')}</div>${limitTags.length ? `<div class="detail-tags">${limitTags.join('')}</div>` : ''}${reason}${seats ? `<div class="detail-tags">${seats}</div>` : ''}${concepts ? `<div class="detail-tags">${concepts}</div>` : ''}`;
