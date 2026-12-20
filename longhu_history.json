@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-25T19:03:53+08:00",
+  "days": [
+    {
+      "tradeDate": "2026-12-14",
+      "stockCount": 64,
+      "totalNet": 825899760.11,
+      "orgNet": 1727949.97,
+      "hotMoneyNet": -44431482.73,
+      "seatCount": 13,
+      "limitUpCount": null,
+      "breakCount": null,
+      "downCount": null,
+      "sealRate": null
+    },
+    {
+      "tradeDate": "2026-12-15",
+      "stockCount": 78,
+      "totalNet": -296870101.2,
+      "orgNet": -52073379.3,
+      "hotMoneyNet": 1517806601.78,
+      "seatCount": 16,
+      "limitUpCount": null,
+      "breakCount": null,
+      "downCount": null,
+      "sealRate": null
+    },
+    {
+      "tradeDate": "2026-12-16",
+      "stockCount": 60,
+      "totalNet": 563694526.96,
+      "orgNet": 304233095.67,
+      "hotMoneyNet": -66495883.35,
+      "seatCount": 16,
+      "limitUpCount": null,
+      "breakCount": null,
+      "downCount": null,
+      "sealRate": null
+    },
+    {
+      "tradeDate": "2026-12-17",
+      "stockCount": 61,
+      "totalNet": 500265574.76,
+      "orgNet": -359552094.1,
+      "hotMoneyNet": 480930333.64,
+      "seatCount": 16,
+      "limitUpCount": 50,
+      "breakCount": 27,
+      "downCount": 24,
+      "sealRate": 0.7463
+    },
+    {
+      "tradeDate": "2026-12-18",
+      "stockCount": 72,
+      "totalNet": 979900478.7,
+      "orgNet": -232710671.38,
+      "hotMoneyNet": 662219363.77,
+      "seatCount": 15,
+      "limitUpCount": 50,
+      "breakCount": 17,
+      "downCount": 20,
+      "sealRate": 0.7463
+    },
+    {
+      "tradeDate": "2026-12-21",
+      "stockCount": 69,
+      "totalNet": 2390237775.82,
+      "orgNet": -996788061.3,
+      "hotMoneyNet": 1231945890.24,
+      "seatCount": 14,
+      "limitUpCount": 86,
+      "breakCount": 30,
+      "downCount": 18,
+      "sealRate": 0.7414
+    },
+    {
+      "tradeDate": "2026-12-22",
+      "stockCount": 62,
+      "totalNet": 267018438.36,
+      "orgNet": -8981312.88,
+      "hotMoneyNet": 202078559.02,
+      "seatCount": 14,
+      "limitUpCount": 31,
+      "breakCount": 28,
+      "downCount": 27,
+      "sealRate": 0.5254
+    },
+    {
+      "tradeDate": "2026-12-23",
+      "stockCount": 61,
+      "totalNet": 1304976561.29,
+      "orgNet": 411065622.49,
+      "hotMoneyNet": 381497198.83,
+      "seatCount": 14,
+      "limitUpCount": 32,
+      "breakCount": 18,
+      "downCount": 35,
+      "sealRate": 0.64
+    },
+    {
+      "tradeDate": "2026-12-24",
+      "stockCount": 62,
+      "totalNet": -542278558.62,
+      "orgNet": 237594006.07,
+      "hotMoneyNet": 311808237.3,
+      "seatCount": 11,
+      "limitUpCount": 62,
+      "breakCount": 22,
+      "downCount": 30,
+      "sealRate": 0.7381
+    },
+    {
+      "tradeDate": "2026-12-25",
+      "stockCount": 72,
+      "totalNet": -467959474.81,
+      "orgNet": -807324443.29,
+      "hotMoneyNet": 126914813.2,
+      "seatCount": 18,
+      "limitUpCount": 24,
+      "breakCount": 15,
+      "downCount": 90,
+      "sealRate": 0.6154
+    }
+  ],
+  "detailDates": [
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-25"
+  ]
+}
