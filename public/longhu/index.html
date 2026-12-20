@@ -852,9 +852,16 @@
 
     const todayDay = days[days.length - 1];
     const prevPromo = [...days].reverse().find((d) => isNum(d.promotionRate));
+    const totals = days.map((d) => Number(d.total) || 0).sort((a, b) => a - b);
+    const maxTotalRaw = Math.max(1, totals[totals.length - 1] || 0);
+    const secondMax = totals.length >= 2 ? totals[totals.length - 2] : maxTotalRaw;
+    const chartMax = maxTotalRaw > secondMax * 1.6 && secondMax > 0
+      ? Math.max(1, Math.round(secondMax * 1.35))
+      : maxTotalRaw;
+    const hasCapped = maxTotalRaw > chartMax;
     $('ladderSub').textContent = `今日连板 ${todayDay.total} 只（最高 ${todayDay.maxBoard} 板）`
       + (prevPromo ? ` · ${String(prevPromo.tradeDate || '').slice(5)} 连板股次日封板率 ${(prevPromo.promotionRate * 100).toFixed(0)}%` : '')
-      + ' · 柱色越深最高板越高';
+      + ` · 柱色越深最高板越高${hasCapped ? ` · ▲表示超出坐标上限（${chartMax}）` : ''}`;
 
     const W = Math.max(300, Math.round(chartEl.clientWidth || 740));
     const H = 160;
@@ -864,7 +871,6 @@
     const padB = 22;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
-    const maxTotal = Math.max(1, ...days.map((d) => Number(d.total) || 0));
     const maxBoardAll = Math.max(2, ...days.map((d) => Number(d.maxBoard) || 0));
     const step = plotW / days.length;
     const barW = Math.max(2, step * 0.62);
@@ -872,17 +878,21 @@
     days.forEach((d, i) => {
       const total = Number(d.total) || 0;
       const maxBoard = Number(d.maxBoard) || 0;
-      const h = (total / maxTotal) * plotH;
+      const capped = total > chartMax;
+      const h = (Math.min(total, chartMax) / chartMax) * plotH;
       const x = padL + i * step + (step - barW) / 2;
       const y = padT + plotH - h;
       const intensity = maxBoardAll <= 2 ? 0 : (maxBoard - 2) / (maxBoardAll - 2);
-      const color = intensity >= 0.66 ? '#e11d48' : intensity >= 0.33 ? '#fb7185' : '#fecdd3';
+      const color = capped ? '#be123c' : intensity >= 0.66 ? '#e11d48' : intensity >= 0.33 ? '#fb7185' : '#fecdd3';
       const promo = isNum(d.promotionRate) ? ` · 次日封板率 ${(d.promotionRate * 100).toFixed(0)}%` : '';
-      const tip = `${d.tradeDate}：连板 ${total} 只（最高 ${maxBoard} 板）${promo}`;
+      const tip = `${d.tradeDate}：连板 ${total} 只（最高 ${maxBoard} 板）${capped ? ` · 超出坐标上限（按 ${chartMax} 截断）` : ''}${promo}`;
       svgParts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0.5, h).toFixed(1)}" rx="1.5" fill="${color}"><title>${esc(tip)}</title></rect>`);
+      if (capped) {
+        svgParts.push(`<text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(8, y - 2).toFixed(1)}" text-anchor="middle" font-size="9" fill="#be123c">▲</text>`);
+      }
     });
     svgParts.push(`<line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#e2e8f0" stroke-width="1"/>`);
-    svgParts.push(`<text x="${padL - 5}" y="${padT + 8}" text-anchor="end" font-size="10" fill="#94a3b8">${maxTotal}</text>`);
+    svgParts.push(`<text x="${padL - 5}" y="${padT + 8}" text-anchor="end" font-size="10" fill="#94a3b8">${chartMax}${hasCapped ? '+' : ''}</text>`);
     svgParts.push(`<text x="${padL - 5}" y="${padT + plotH}" text-anchor="end" font-size="10" fill="#94a3b8">0</text>`);
     days.forEach((d, i) => {
       if (i % 5 !== 0 && i !== days.length - 1) return;
